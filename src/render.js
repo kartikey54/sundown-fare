@@ -595,13 +595,12 @@
     const p = s.player;
     const px = SF.lerp(p.px, p.x, alpha), py = SF.lerp(p.py, p.y, alpha);
     cone(px, py, p.a, 260, 0.95); glow(px, py, 60, 0.6);
-    for (const c of s.traffic) if (inView(view, c.x, c.y, 200)) cone(c.x, c.y, c.a, 150, 0.7);
+    for (const c of s.traffic) if (inView(view, c.x, c.y, 200)) cone(SF.lerp(c.px, c.x, alpha), SF.lerp(c.py, c.y, alpha), c.a, 150, 0.7);
     if (s.beacon) {
       const lh = s.world.landmark('lighthouse');
       const ang = r.t * 1.4;
       cone(lh.x + 4, lh.y - 131, ang, 1400, 1); cone(lh.x + 4, lh.y - 131, ang + Math.PI, 1400, 1); glow(lh.x + 4, lh.y - 131, 200, 1);
     }
-    for (const f of r.fireworks) glow(f.x, f.y, 40, 0.5 * Math.min(1, f.life));
     ctx.drawImage(r.light, 0, 0, r.w, r.h);
     // warm additive glow
     ctx.globalCompositeOperation = 'lighter';
@@ -626,7 +625,11 @@
   function drawFireworks(r) {
     const ctx = r.ctx;
     ctx.globalCompositeOperation = 'lighter';
-    for (const f of r.fireworks) { ctx.globalAlpha = Math.min(1, f.life); ctx.fillStyle = f.c; ctx.fillRect(f.x - 2, f.y - 2, 4, 4); }
+    for (const f of r.fireworks) {
+      const a = Math.min(1, f.life);
+      ctx.globalAlpha = a * 0.35; ctx.fillStyle = f.c; ctx.beginPath(); ctx.arc(f.x, f.y, 9, 0, TAU); ctx.fill();
+      ctx.globalAlpha = a; ctx.fillRect(f.x - 2.5, f.y - 2.5, 5, 5);
+    }
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   }
 
@@ -659,8 +662,9 @@
     drawTrees(r, s, view);
     drawBuildings(r, s, view, sk);
     drawLandmarks(r, s, view);
-    drawFireworks(r);
     drawLighting(r, s, view, sk, alpha);
+    worldTransform(r);
+    drawFireworks(r); // above the night layer, so bursts read as light
     ctx.setTransform(r.dpr, 0, 0, r.dpr, 0, 0);
     return sk;
   }

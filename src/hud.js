@@ -83,6 +83,9 @@
     txt(ctx, s.streak > 0 ? 'Streak x' + (1 + Math.min(s.streak, 5) * 0.2).toFixed(1) : s.rides.length + ' rides', pad + 14 * u, pad + 44 * u, 12 * u, s.streak > 0 ? '#ffd23f' : '#c9c9d9');
 
     // tonight's challenge, under the money
+    if (s.challenge && narrow && s.t < 12) {
+      txt(ctx, 'Challenge: ' + s.challenge.text, W / 2, H * 0.31, 12 * u, '#ffd23f', 'center', 800);
+    }
     if (s.challenge && !narrow) {
       const ok = s.challenge.done(s);
       const ct = (ok ? '\u2713 ' : 'Challenge: ') + s.challenge.text;
@@ -158,7 +161,7 @@
       else if (h.twist === 'scenic') { v = Math.min(1, ride.scenic / h.scenic); info = 'Sea view ' + ride.scenic.toFixed(0) + '/' + h.scenic + ' s'; }
       else if (h.twist === 'rush') { v = Math.max(0, ride.timer) / SF.Sim.rushTime(ride.len); info = (h.char === 'kofi' ? 'Ferry leaves in ' : 'Late in ') + Math.max(0, ride.timer).toFixed(0) + ' s'; }
       else if (h.twist === 'quiet') { v = s.radio ? 0.2 : 1; info = s.radio ? 'Turn the radio off (R)' : 'Quiet ride'; }
-      else if (h.twist === 'thrill') { v = Math.min(1, ride.thrill / Math.max(1, ride.t) / 0.45); info = 'Thrill: speed and slides'; }
+      else if (h.twist === 'thrill') { v = Math.min(1, ride.thrill / Math.max(1, ride.t) / 0.3); info = 'Thrill: speed and slides'; }
       else if (h.twist === 'errand') { v = ride.stage === 0 ? 0.5 : 1; info = ride.stage === 0 ? 'Stop 1 of 2: Marina' : 'Stop 2 of 2: Night Market'; }
       else if (h.twist === 'finale') { v = 1 - SF.clamp(s.t / SF.Sim.SHIFT, 0, 1); info = 'Beacon lights at 9:00'; }
       else { v = SF.clamp(1 - ride.t / ride.par, 0, 1); info = 'Tip shrinks with time'; }

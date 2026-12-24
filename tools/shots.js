@@ -23,7 +23,7 @@ const OUT = process.argv[2] || path.join(ROOT, 'docs');
     }, { fn, arg });
     console.log(await until("s.ride && s.ride.hail.char === 'theo' && s.ride.t > 4"));
     await p.screenshot({ path: OUT + '/screen-1-theo.png' });
-    console.log(await until("s.ride && s.ride.hail.char === 'june' && s.player.y > 2700"));
+    console.log(await until("s.ride && s.player.y > 2760 && s.player.x > 1500 && s.player.speed > 120"));
     await p.screenshot({ path: OUT + '/screen-2-boardwalk.png' });
     console.log(await until("s.t > 236 && s.player.speed > 150"));
     await p.screenshot({ path: OUT + '/screen-3-dusk.png' });

@@ -25,12 +25,13 @@
   let s = null, bot = SF.Bot.create(), auto = params.get('auto') === '1';
   const capture = params.get('capture') === '1';
   let voiceQ = [], voiceUntil = 0, clock = 0, endAt = 0;
+  let djAt = 25, djN = { 1: 0, 2: 0 };
 
   function newShift(seed, attract) {
     s = SF.Sim.create(seed, { world, tutorial: !attract });
     if (attract) s.t = 228; // the title screen plays at dusk
     bot = SF.Bot.create();
-    voiceQ = []; voiceUntil = 0;
+    voiceQ = []; voiceUntil = 0; djAt = clock + 25;
     r.cam.init = false; r.skids.length = 0; r.particles.length = 0; r.fireworks.length = 0;
     ui.rating = null; ui.toast = null; ui.sub = null; ui.newBest = false;
   }
@@ -80,7 +81,6 @@
   }
 
   // radio hosts talk between songs now and then, when nobody else is talking
-  let djAt = 25, djN = { 1: 0, 2: 0 };
   function radioHost() {
     if (!s.radio || ui.screen !== 'play' || voiceQ.length || clock < voiceUntil + 2) return;
     if (s.ride && s.ride.t < 8) return; // let the passenger talk first
@@ -189,7 +189,7 @@
     driveIn = polled.drive;
     r.input = driveIn;
     for (const a of polled.actions) act(a);
-    const running = ui.screen === 'play' || ui.screen === 'title' || (ui.screen === 'end' && s.phase !== 'end');
+    const running = ui.screen === 'play' || ui.screen === 'title';
     if (running) {
       acc += dt;
       while (acc >= STEP) { simStep(); acc -= STEP; clock += STEP; }

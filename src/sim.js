@@ -12,14 +12,14 @@
   const FINALE_AT = SHIFT * (135 / 180); // 20:15: the finale call comes in no matter what
   const STOP_SPEED = 34, ZONE = 62, BOARD_TIME = 0.45;
 
-  function rushTime(len) { return len / 200 + 10; }
+  function rushTime(len) { return len / 185 + 12; }
 
   // One extra goal per evening, picked by the seed.
   const CHALLENGES = [
     { id: 'money', text: 'Earn $400', done: (s) => s.money >= 400 },
     { id: 'streak', text: 'Three five-star rides in a row', done: (s) => s.bestStreak >= 3 },
     { id: 'story', text: 'Drive all seven story passengers', done: (s) => s.rides.filter((r) => r.kind !== 'regular').length >= 7 },
-    { id: 'careful', text: 'Fewer than 8 bumps all evening', done: (s) => s.bumps < 8 && s.rides.length >= 5 },
+    { id: 'careful', text: 'Fewer than 8 bumps all evening', done: (s) => s.phase === 'end' && s.bumps < 8 && s.rides.length >= 5 },
     { id: 'early', text: 'Light the beacon before 8:40', done: (s) => s.beacon && s.beaconAt <= SHIFT * (160 / 180) },
     { id: 'drift', text: 'Slide for 20 seconds in total', done: (s) => s.drift >= 20 },
   ];
@@ -174,7 +174,7 @@
     if (h.twist === 'rush') { if (r.timer <= 0) { lose(st - Math.min(st, 1.5), 'Too late'); } }
     else if (h.twist !== 'finale' && r.t > r.par) lose(Math.min(2, ((r.t - r.par) / r.par) * 4), 'Slow by ' + Math.round(r.t - r.par) + ' s');
     if (h.twist === 'scenic' && r.scenic < h.scenic) lose(2.5 * (1 - r.scenic / h.scenic), 'Sea view ' + r.scenic.toFixed(0) + '/' + h.scenic + ' s');
-    if (h.twist === 'thrill') lose(SF.clamp((0.45 - r.thrill / Math.max(1, r.t)) * 6, 0, 3), 'Not thrilling enough');
+    if (h.twist === 'thrill') lose(SF.clamp((0.3 - r.thrill / Math.max(1, r.t)) * 8, 0, 3), 'Not thrilling enough');
     if (h.twist === 'quiet') { lose(r.horns, 'Horn x' + r.horns); lose(Math.min(2, r.radioOn / 3), 'Radio on ' + Math.round(r.radioOn) + ' s'); }
     if (h.kind === 'story' && r.waited > 30) lose(Math.min(1.5, (r.waited - 30) / 60), 'Kept waiting ' + Math.round(r.waited) + ' s');
     return { stars: SF.clamp(Math.round(st * 2) / 2, 0.5, 5), why };
@@ -292,7 +292,7 @@
       if (!s.said.soon && s.t >= FINALE_AT - 25 && !s.finale) { s.said.soon = 1; say(s, 'lou_soon'); }
       // regular fares keep the streets busy
       const regs = s.hails.filter((h) => h.kind === 'regular').length;
-      if (s.t >= s.nextRegularAt && regs < 2) { spawnRegular(s); s.nextRegularAt = s.t + 7; }
+      if (s.t >= s.nextRegularAt && regs < 2 && !(s.ride && s.ride.hail.kind === 'finale')) { spawnRegular(s); s.nextRegularAt = s.t + 7; }
       s.hails = s.hails.filter((h) => h.expires > s.t || (s.events.push({ type: 'expire', hail: h }), false));
     }
 
@@ -313,7 +313,7 @@
         if (r.scenic > 2 && !r.said.mid) { r.said.mid = 1; say(s, 'june_mid'); }
       }
       if (tw === 'thrill') {
-        if (p.speed > SF.Car.CAR.maxSpeed * 0.7 || p.drifting) r.thrill += dt;
+        if (p.speed > SF.Car.CAR.maxSpeed * 0.62 || p.drifting) r.thrill += dt;
         if (p.drifting && !r.said.mid) { r.said.mid = 1; say(s, 'ziggy_mid'); }
         if (r.t > 9 && r.thrill / r.t < 0.25 && !r.said.slow) { r.said.slow = 1; say(s, 'ziggy_slow'); }
       }
@@ -329,7 +329,7 @@
         r.timer -= dt;
         if (r.timer < 10 && r.timer > 0 && !r.said.mid) { r.said.mid = 1; say(s, 'kofi_mid'); }
       }
-      if (tw === 'finale' && p.x > 84 * w.T && !r.said.mid) { r.said.mid = 1; say(s, 'marisol_mid'); }
+      if (tw === 'finale' && p.x > 74 * w.T && !r.said.mid) { r.said.mid = 1; say(s, 'marisol_mid'); }
       const g = target(s);
       if (g && p.speed < STOP_SPEED && Math.hypot(g.x - p.x, g.y - p.y) < ZONE) {
         if (r.stage === 0) { r.stage = 1; s.events.push({ type: 'stop', at: g }); say(s, r.hail.char + '_mid', 0.4); }
