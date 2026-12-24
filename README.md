@@ -14,7 +14,7 @@ You drive the last taxi.
 
 You get one evening. It lasts seven minutes.
 
-Drive around an open city. Stop next to someone who is waving, and they hop in. Get them where they are going. Each ride ends with a star rating, a fare and a tip.
+Drive around an open city. Stop next to someone who is waving, and they hop in. Get them where they are going. Each ride ends with a star rating, a fare and a tip, and the card tells you exactly why you lost any stars ("Bumps x2 -1", "Kept waiting 45 s -0.5").
 
 Seven people in town have their own story tonight. Each one is voiced, and each one wants something different from your driving:
 
@@ -30,7 +30,9 @@ Seven people in town have their own story tonight. Each one is voiced, and each 
 
 Rosa always comes first. After her, the other five call in a different order every evening. If you are slow, the next one calls anyway, so you often have two stars waiting and must choose who goes first. People kept waiting rate you lower.
 
-Six regulars fill the streets in between: a surfer, a tourist, a fisherman, a night baker, a teenager late for curfew and a realtor. Each has a voice and lines of their own. They pay less and only care that you are quick and smooth.
+Story passengers also start and finish in different places from one evening to the next.
+
+Six regulars fill the streets in between: a surfer, a tourist, a fisherman, a night baker, a teenager late for curfew and a realtor. Each has a voice and lines of their own. Some have small wishes too: the baker carries fragile cakes, the teenager and the realtor are in a hurry, the surfer wants speed.
 
 A few more things to play with:
 
@@ -39,7 +41,7 @@ A few more things to play with:
 - **A city that keeps moving.** About forty cars keep to their lane, stop at red lights and honk if you block them. Gulls take off when you drive past.
 - **The evening.** The light turns gold, then pink, then dark. Street lamps and headlights come on. Windows light up.
 - **Six districts.** Old Town, Palm Hills, Downtown, Heron Heights, the Harbor with its two piers, and the Boardwalk along the beach.
-- **A radio.** Two stations, both made live in the browser. Press R to turn it off or switch.
+- **A radio.** Two stations, both made live in the browser, each with a voiced host who talks between songs. Press R to turn it off or switch.
 - **A route on the road.** A dotted line shows the way along the streets, on the map and on the minimap.
 - **Something to come back for.** Each evening has a number (its seed) and one extra challenge, like three five-star rides in a row or lighting the beacon before 8:40. Your best shift and the best rating each story passenger gave you are saved. Can you get all seven to five stars?
 
@@ -58,7 +60,7 @@ At the end you see who you drove, what each of them said about it, and your rank
 | Horn | H | B | HONK |
 | Radio | R | Y | Radio button |
 | Pause | P or Esc | Start | Pause button |
-| Mute | M | | Speaker button |
+| Mute | M | Back / Select | Speaker button |
 
 The pause menu has reduced motion (no camera shake), subtitles on or off, and sound. The game pauses by itself when you switch tabs. Every spoken line is also shown as a subtitle with the speaker's face.
 
@@ -74,7 +76,7 @@ Then open http://localhost:8000. Opening `index.html` straight from disk also wo
 
 ## How it is built
 
-Plain JavaScript and the Canvas 2D API. No engine, no image files. Every building, car, palm, gull and face is drawn in code. Engine, tyres, horn and both radio stations are made live with the Web Audio API. The only files the game loads are the 80 short voice lines (about 1.3 MB of mp3).
+Plain JavaScript and the Canvas 2D API. No engine, no image files. Every building, car, palm, gull and face is drawn in code. Engine, tyres, horn and both radio stations are made live with the Web Audio API. The only files the game loads are the 102 short voice lines (about 1.6 MB of mp3).
 
 ```mermaid
 flowchart LR
@@ -107,7 +109,7 @@ flowchart LR
 node --test test/*.test.js
 ```
 
-Nineteen tests: every landmark is on a road and reachable, the traffic network is connected, the car accelerates, slides and cannot pass through walls, traffic keeps moving and stops at red lights, a passenger only boards when you stop, the errand needs both stops in order, each passenger's mood scores as designed, story order changes by evening, a second story passenger calls if you are slow, waiting lowers the rating, the radio turns off in one press, each evening gets a challenge, the same seed gives the same evening, and the scripted driver works a full evening on six seeds and lights the beacon on most of them.
+Twenty tests: every landmark is on a road and reachable, the traffic network is connected, the car accelerates, slides and cannot pass through walls, traffic keeps moving and stops at red lights, a passenger only boards when you stop, the errand needs both stops in order, each passenger's mood scores as designed, story order changes by evening, a second story passenger calls if you are slow, waiting lowers the rating, the radio turns off in one press, each evening gets a challenge, the drop-off card explains every lost star, a whole evening replays exactly from its seed, and the scripted driver works a full evening on six seeds and lights the beacon on most of them.
 
 `tools/playtest.js` drives the real page in a headless browser through keyboard, touch and pause, and checks for errors on desktop and phone sizes.
 
@@ -120,14 +122,14 @@ The rules ask every entry to say which tools and models were used and what each 
 |---|---|
 | Claude Code (Anthropic's coding agent, Claude Opus model) | Wrote the game code, the tests and the tools. Designed the city layout, the passengers, their moods and the scoring. Wrote the dialogue and this README. Played the game in a headless browser with Playwright to test it and take the screenshots. |
 | Claude (Anthropic) as a reviewer | Read the game and the submission against the judging criteria before submitting, and pointed at weak spots to fix. |
-| Kokoro-82M (open voice model, Apache 2.0), run locally with mlx-audio | Spoke all 80 lines for the 14 characters, each with its own voice. |
+| Kokoro-82M (open voice model, Apache 2.0), run locally with mlx-audio | Spoke all 102 lines for the 16 characters (passengers, dispatch and two radio hosts), each with its own voice. |
 | Whisper base.en (open speech-to-text model), run locally with mlx-audio | Listened to every voice line and compared it with the script. |
 
 How the voices were made:
 
 1. Every line lives in one table in `src/cast.js`, next to the character who says it. The game reads its subtitles from the same table.
 2. `tools/make_voices.py` sends each line to Kokoro with that character's voice. `tools/encode_voices.sh` trims the silence, evens out loudness and saves a small mp3.
-3. `tools/check_voices.py` plays each take to Whisper and scores how many of the scripted words it heard. In the first pass, 69 of 73 lines scored well. The four misses were one-word reactions like "Whoa!" and "Easy!", which were too short to hear clearly. They were rewritten as longer lines and voiced again.
+3. `tools/check_voices.py` plays each take to Whisper and scores how many of the scripted words it heard. In the first pass, 69 of 73 lines scored well. The four misses were one-word reactions like "Whoa!" and "Easy!", which were too short to hear clearly. They were rewritten as longer lines and voiced again. Lines added later went through the same check: every full sentence matched, and the few flags left are spelling only (Whisper writes "Woah" for "Whoa" and "Lofi" for "Lo-Fi").
 
 Not AI: the scripted driver in `bot.js` is plain path finding and steering code. All graphics are drawn in code with Canvas 2D. All music and sound effects are synthesised in code with the Web Audio API. The trailer narration uses the macOS `say` voice, and ffmpeg cut the trailer.
 

@@ -12,7 +12,7 @@
   const FINALE_AT = SHIFT * (135 / 180); // 20:15: the finale call comes in no matter what
   const STOP_SPEED = 34, ZONE = 62, BOARD_TIME = 0.45;
 
-  function rushTime(len) { return len / 215 + 9; }
+  function rushTime(len) { return len / 200 + 10; }
 
   // One extra goal per evening, picked by the seed.
   const CHALLENGES = [
@@ -94,8 +94,10 @@
 
   function newHail(s, def, kind) {
     const w = s.world;
-    const from = def.from.id ? def.from : place(w, def.from);
-    const to = def.to.id || def.to.x != null ? def.to : place(w, def.to);
+    // story passengers can start or end at a few places, picked per evening
+    const pickId = (v) => (Array.isArray(v) ? s.rnd.pick(v) : v);
+    const from = def.from.x != null ? def.from : place(w, pickId(def.from));
+    const to = def.to.x != null ? def.to : place(w, pickId(def.to));
     const via = def.via ? place(w, def.via) : null;
     const h = {
       id: ++s.hailId, kind, char: def.char, twist: def.twist, fare: def.fare, hint: def.hint, scenic: def.scenic || 0,
@@ -129,7 +131,9 @@
       const dp = Math.hypot(from.x - p.x, from.y - p.y);
       if (dp < 300 || dp > 2600) continue;
       if (s.hails.some((h) => Math.hypot(h.from.x - from.x, h.from.y - from.y) < 300)) continue;
-      return newHail(s, { char: s.rnd.pick(C().REGULARS), from, to, twist: 'regular', fare: Math.round(10 + d / 130) }, 'regular');
+      const ch = s.rnd.pick(C().REGULARS);
+      const hint = { thrill: 'Wants speed and slides', fragile: 'Fragile cakes: avoid bumps', rush: 'In a hurry: beat the clock' }[C().REGULAR_TWIST[ch]];
+      return newHail(s, { char: ch, from, to, twist: C().REGULAR_TWIST[ch] || 'regular', fare: Math.round(10 + d / 130), hint }, 'regular');
     }
     return null;
   }
@@ -152,28 +156,47 @@
     s.ride = ride;
     s.events.push({ type: 'pickup', hail: h });
     if (h.kind === 'regular') say(s, h.char + '_pick' + s.rnd.int(2));
-    else say(s, h.char + '_pick');
+    else {
+      if (ride.waited > 30 && C().LINES[h.char + '_late']) say(s, h.char + '_late');
+      say(s, h.char + '_pick', ride.waited > 30 ? 0.2 : 0);
+    }
     if (s.tutorial && !s.said.tut_drop) { s.said.tut_drop = 1; say(s, 'lou_tut_drop', 6); }
     if (h.twist === 'quiet' && s.radio) ride.radioGrace = 6;
   }
 
-  function rate(s, r) {
-    const h = r.hail;
+  // Stars for a ride, and the reasons any were lost (shown on the drop-off card).
+  function rateDetail(s, r) {
+    const h = r.hail, why = [];
     let st = 5;
-    if (h.twist === 'fragile') st = r.cargo;
-    else st -= r.bumps * 0.5;
-    if (h.twist === 'rush') { if (r.timer <= 0) st = Math.min(st, 1.5); }
-    else if (h.twist !== 'finale' && r.t > r.par) st -= Math.min(2, ((r.t - r.par) / r.par) * 4);
-    if (h.twist === 'scenic' && r.scenic < h.scenic) st -= 2.5 * (1 - r.scenic / h.scenic);
-    if (h.twist === 'thrill') st -= SF.clamp((0.45 - r.thrill / Math.max(1, r.t)) * 6, 0, 3);
-    if (h.twist === 'quiet') st -= r.horns + Math.min(2, r.radioOn / 3);
-    if (h.kind === 'story' && r.waited > 30) st -= Math.min(1.5, (r.waited - 30) / 60); // kept waiting
-    return SF.clamp(Math.round(st * 2) / 2, 0.5, 5);
+    const lose = (n, text) => { if (n > 0.04) { st -= n; why.push(text + '  -' + (Math.round(n * 2) / 2)); } };
+    if (h.twist === 'fragile') lose(5 - r.cargo, (C().CARGO[h.char] || 'Cargo') + ' lost: ' + (5 - r.cargo));
+    else lose(r.bumps * 0.5, 'Bumps x' + r.bumps);
+    if (h.twist === 'rush') { if (r.timer <= 0) { lose(st - Math.min(st, 1.5), 'Too late'); } }
+    else if (h.twist !== 'finale' && r.t > r.par) lose(Math.min(2, ((r.t - r.par) / r.par) * 4), 'Slow by ' + Math.round(r.t - r.par) + ' s');
+    if (h.twist === 'scenic' && r.scenic < h.scenic) lose(2.5 * (1 - r.scenic / h.scenic), 'Sea view ' + r.scenic.toFixed(0) + '/' + h.scenic + ' s');
+    if (h.twist === 'thrill') lose(SF.clamp((0.45 - r.thrill / Math.max(1, r.t)) * 6, 0, 3), 'Not thrilling enough');
+    if (h.twist === 'quiet') { lose(r.horns, 'Horn x' + r.horns); lose(Math.min(2, r.radioOn / 3), 'Radio on ' + Math.round(r.radioOn) + ' s'); }
+    if (h.kind === 'story' && r.waited > 30) lose(Math.min(1.5, (r.waited - 30) / 60), 'Kept waiting ' + Math.round(r.waited) + ' s');
+    return { stars: SF.clamp(Math.round(st * 2) / 2, 0.5, 5), why };
+  }
+  function rate(s, r) { return rateDetail(s, r).stars; }
+
+  // Where the player should head next: the drop-off, or the best waiting fare.
+  function suggestedGoal(s) {
+    if (s.phase !== 'play') return null;
+    if (s.ride) return target(s);
+    let best = null, bd = 1e9;
+    for (const h of s.hails) {
+      let d = Math.hypot(h.from.x - s.player.x, h.from.y - s.player.y);
+      if (h.kind !== 'regular') d *= 0.3;
+      if (d < bd) { bd = d; best = h.from; }
+    }
+    return best;
   }
 
   function dropoff(s) {
     const r = s.ride, h = r.hail;
-    const stars = rate(s, r);
+    const rd = rateDetail(s, r), stars = rd.stars;
     if (stars >= 4.5) s.streak++; else s.streak = 0;
     s.bestStreak = Math.max(s.bestStreak, s.streak);
     const mult = 1 + Math.min(s.streak, 5) * 0.2;
@@ -181,8 +204,8 @@
     const style = Math.round(r.style);
     const total = h.fare + tip + style;
     s.money += total;
-    const good = stars >= 3.5;
-    const res = { char: h.char, kind: h.kind, twist: h.twist, stars, fare: h.fare, tip, style, total, t: r.t, to: h.to.name, good, mult };
+    const good = stars >= 4;
+    const res = { char: h.char, kind: h.kind, twist: h.twist, stars, fare: h.fare, tip, style, total, t: r.t, to: h.to.name, good, mult, why: rd.why };
     s.rides.push(res);
     s.ride = null;
     s.events.push({ type: 'dropoff', result: res });
@@ -231,7 +254,8 @@
         if (r.hail.twist === 'fragile') r.cargo = Math.max(0, r.cargo - (e.impact > 160 ? 2 : 1));
         if (s.t - r.lastLine > 4) {
           r.lastLine = s.t;
-          say(s, r.hail.char + '_bump', 0.15);
+          const alt = r.hail.char + '_bump2';
+          say(s, r.bumps > 1 && C().LINES[alt] && r.bumps % 2 === 0 ? alt : r.hail.char + '_bump', 0.15);
         }
       }
     }
@@ -367,6 +391,6 @@
       challenge: s.challenge.text, challengeDone: s.challenge.done(s) };
   }
 
-  SF.Sim = { CHALLENGES, create, update, target, clockText, clockMinutes, summary, rate, rushTime, SHIFT, SUNSET_T, ZONE, STOP_SPEED, BOARD_TIME };
+  SF.Sim = { CHALLENGES, rateDetail, suggestedGoal, create, update, target, clockText, clockMinutes, summary, rate, rushTime, SHIFT, SUNSET_T, ZONE, STOP_SPEED, BOARD_TIME };
   if (typeof module !== 'undefined' && module.exports) module.exports = SF.Sim;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

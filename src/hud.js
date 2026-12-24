@@ -87,7 +87,7 @@
       const ok = s.challenge.done(s);
       const ct = (ok ? '\u2713 ' : 'Challenge: ') + s.challenge.text;
       ctx.font = '700 ' + 12 * u + 'px ' + FONT;
-      panel(ctx, pad + 160 * u, pad + 14 * u, ctx.measureText(ct).width + 22 * u, 28 * u, 14 * u, 0.7);
+      panel(ctx, pad + 160 * u, pad + 14 * u, ctx.measureText(ct).width + 22 * u, 28 * u, 14 * u, 0.94);
       txt(ctx, ct, pad + 171 * u, pad + 28 * u, 12 * u, ok ? '#7CFC9A' : '#e8e8f0', 'left', 700);
     }
 
@@ -142,22 +142,21 @@
     const fy = pad + 66 * u, fw = 260 * u;
     if (s.ride) {
       const h = s.ride.hail, ch = C[h.char], ride = s.ride;
-      ride.routeLen = ui.route && ui.route.len;
       const fh = 112 * u;
       panel(ctx, pad, fy, fw, fh, 12 * u);
       portrait(ctx, ch.look, pad + 34 * u, fy + 36 * u, 48 * u);
       txt(ctx, ch.name + (h.kind === 'regular' ? '' : '  \u2605'), pad + 66 * u, fy + 22 * u, 16 * u, h.kind === 'regular' ? '#fff' : ch.color, 'left', 800);
       txt(ctx, ch.role, pad + 66 * u, fy + 41 * u, 11.5 * u, '#c9c9d9');
       const tgt = SF.Sim.target(s);
-      const dist = metres(ride.routeLen != null ? ride.routeLen : Math.hypot(tgt.x - s.player.x, tgt.y - s.player.y));
+      const dist = metres(ui.route && ui.route.riding ? ui.route.len : Math.hypot(tgt.x - s.player.x, tgt.y - s.player.y));
       txt(ctx, 'To ' + tgt.name + '  ' + dist, pad + 14 * u, fy + 72 * u, 12.5 * u, '#7CFC9A', 'left', 700);
       // twist meter
       const my = fy + 94 * u, mx = pad + 14 * u, mw = fw - 28 * u;
       const label = SF.Cast.TWIST_LABEL[h.twist];
       let v = null, info = '';
-      if (h.twist === 'fragile') { v = ride.cargo / 5; info = 'Records: ' + ride.cargo + '/5'; }
+      if (h.twist === 'fragile') { v = ride.cargo / 5; info = (SF.Cast.CARGO[h.char] || 'Cargo') + ': ' + ride.cargo + '/5'; }
       else if (h.twist === 'scenic') { v = Math.min(1, ride.scenic / h.scenic); info = 'Sea view ' + ride.scenic.toFixed(0) + '/' + h.scenic + ' s'; }
-      else if (h.twist === 'rush') { v = Math.max(0, ride.timer) / SF.Sim.rushTime(ride.len); info = 'Ferry leaves in ' + Math.max(0, ride.timer).toFixed(0) + ' s'; }
+      else if (h.twist === 'rush') { v = Math.max(0, ride.timer) / SF.Sim.rushTime(ride.len); info = (h.char === 'kofi' ? 'Ferry leaves in ' : 'Late in ') + Math.max(0, ride.timer).toFixed(0) + ' s'; }
       else if (h.twist === 'quiet') { v = s.radio ? 0.2 : 1; info = s.radio ? 'Turn the radio off (R)' : 'Quiet ride'; }
       else if (h.twist === 'thrill') { v = Math.min(1, ride.thrill / Math.max(1, ride.t) / 0.45); info = 'Thrill: speed and slides'; }
       else if (h.twist === 'errand') { v = ride.stage === 0 ? 0.5 : 1; info = ride.stage === 0 ? 'Stop 1 of 2: Marina' : 'Stop 2 of 2: Night Market'; }
@@ -181,8 +180,8 @@
     }
 
     // where to go: arrow around the taxi and at the screen edge
-    const goal = SF.Sim.target(s) || nearestHail(s);
-    if (goal && s.phase !== 'end') {
+    const goal = SF.Sim.suggestedGoal(s);
+    if (goal) {
       const p = SF.Render.toScreen(r, s.player.x, s.player.y);
       const q = SF.Render.toScreen(r, goal.x, goal.y);
       const a = Math.atan2(q.y - p.y, q.x - p.x);
@@ -248,7 +247,8 @@
     // dropoff rating card
     if (ui.rating && ui.rating.t > 0) {
       const res = ui.rating.res, ch = C[res.char];
-      const w = 300 * u, h = 120 * u, x = W < 760 ? W / 2 - w / 2 : W - pad - w, y = W < 760 ? H * 0.2 : pad + 52 * u;
+      const why = res.why || [];
+      const w = 300 * u, h = (128 + Math.min(2, why.length) * 18) * u, x = W < 760 ? W / 2 - w / 2 : W - pad - w, y = W < 760 ? H * 0.2 : pad + 52 * u;
       ctx.globalAlpha = Math.min(1, ui.rating.t * 2.5);
       panel(ctx, x, y, w, h, 14 * u, 0.88);
       portrait(ctx, ch.look, x + 40 * u, y + 44 * u, 52 * u);
@@ -256,6 +256,9 @@
       stars(ctx, res.stars, x + 88 * u, y + 52 * u, 10 * u);
       txt(ctx, 'Fare $' + res.fare + '   Tip $' + res.tip + (res.style ? '   Style $' + res.style : ''), x + 20 * u, y + 88 * u, 12.5 * u, '#c9c9d9');
       txt(ctx, '+$' + res.total, x + w - 20 * u, y + 88 * u, 18 * u, '#7CFC9A', 'right', 800);
+      if (!why.length) txt(ctx, 'Perfect ride', x + 20 * u, y + 112 * u, 12 * u, '#7CFC9A', 'left', 700);
+      why.slice(0, 2).forEach((wl, i) => txt(ctx, wl, x + 20 * u, y + (112 + i * 18) * u, 12 * u, '#ffb3a7', 'left', 600));
+      if (why.length > 2) txt(ctx, '+' + (why.length - 2) + ' more', x + w - 20 * u, y + 112 * u, 11 * u, '#ffb3a7', 'right', 600);
       if (res.mult > 1) txt(ctx, 'streak x' + res.mult.toFixed(1), x + w - 20 * u, y + 24 * u, 11 * u, '#ffd23f', 'right', 700);
       ctx.globalAlpha = 1;
     }
@@ -274,11 +277,6 @@
     if (ui.touch && s.phase !== 'end') drawTouch(ctx, ui, W, H, u);
   }
 
-  function nearestHail(s) {
-    let best = null, bd = 1e9;
-    for (const h of s.hails) { let d = Math.hypot(h.from.x - s.player.x, h.from.y - s.player.y); if (h.kind !== 'regular') d *= 0.3; if (d < bd) { bd = d; best = h.from; } }
-    return best;
-  }
 
   function metres(px) {
     const m = px / 48 * 10; // one tile is about ten metres

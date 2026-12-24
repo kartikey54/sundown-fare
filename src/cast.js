@@ -22,6 +22,10 @@
       look: { skin: '#e8b48f', hair: '#ff5fa2', style: 'spiky', shirt: '#222831', extra: 'none' } },
     marisol: { name: 'Captain Marisol', role: 'Harbor master', voice: 'af_kore', color: '#fff3b0',
       look: { skin: '#c68a5e', hair: '#3b2416', style: 'long', shirt: '#1d3557', extra: 'captain' } },
+    djsun: { name: 'DJ Coral', role: 'Sunset 98.1', voice: 'af_sarah', color: '#ffd23f',
+      look: { skin: '#c68a5e', hair: '#ff7a59', style: 'curly', shirt: '#6a3d9a', extra: 'headphones' } },
+    djlofi: { name: 'Marlowe', role: 'Harbor Lo-Fi', voice: 'am_onyx', color: '#8fd3ff',
+      look: { skin: '#5a3825', hair: '#222', style: 'crop', shirt: '#2b2d42', extra: 'glasses' } },
     gA: { name: 'Mo', role: 'Surfer', voice: 'am_liam', color: '#9ad0ff',
       look: { skin: '#d9a066', hair: '#f2d16b', style: 'long', shirt: '#2ec4b6', extra: 'none' } },
     gB: { name: 'Priya', role: 'Tourist', voice: 'af_river', color: '#ffb3c6',
@@ -95,6 +99,33 @@
     marisol_good: ['marisol', "We made it! Watch the sky, driver. This one's for you."],
     marisol_bad: ['marisol', "Too late. The festival will wait for tomorrow."],
   };
+  // Radio hosts, heard between songs when the radio is on.
+  Object.assign(LINES, {
+    djsun_0: ['djsun', "You're on Sunset 98.1, the sound of Port Halcyon. Windows down, everybody."],
+    djsun_1: ['djsun', "Traffic report: busy on the Boardwalk, smooth in Palm Hills. The sun is not waiting for anyone."],
+    djsun_2: ['djsun', "Shout out to every cab driver out there tonight. You keep this town moving."],
+    djsun_3: ['djsun', "The Last Light festival starts at nine at Lighthouse Point. Don't be late."],
+    djsun_4: ['djsun', "The sun is down and the lights are up. This is Sunset 98.1, after dark."],
+    djlofi_0: ['djlofi', "Harbor Lo-Fi. Slow songs for fast evenings."],
+    djlofi_1: ['djlofi', "Stuck at a red light? That's fine. Breathe. The light always changes."],
+    djlofi_2: ['djlofi', "This one goes out to the night shift. Bakers, nurses, cab drivers. We see you."],
+    djlofi_3: ['djlofi', "Down at the harbor, the gulls are winning again. They always win."],
+    // story passengers who were kept waiting, and a second reaction to bumps
+    rosa_late: ['rosa', "There you are! The market won't wait forever."],
+    theo_late: ['theo', "Finally. The bride has called me four times."],
+    june_late: ['june', "Ah, there you are, dear. I'd started counting the gulls."],
+    kofi_late: ['kofi', "Now? Now you come? Go, go!"],
+    nadia_late: ['nadia', "I almost fell asleep on the bench. Hi."],
+    ziggy_late: ['ziggy', "Took you long enough! Make up for it with speed."],
+    rosa_bump2: ['rosa', "Hey! The tacos need that battery in one piece!"],
+    theo_bump2: ['theo', "That was a scratch. I heard a scratch."],
+    june_bump2: ['june', "Oh my. I'll hold on a little tighter."],
+    kofi_bump2: ['kofi', "Just go! Bumps later!"],
+    nadia_bump2: ['nadia', "Please. Gently."],
+    ziggy_bump2: ['ziggy', "Okay, that one even scared me."],
+    marisol_bump2: ['marisol', "Careful! We still have to get there in one piece!"],
+  });
+
   // Regular fares: six people, each with their own voice and lines.
   const REGULAR = {
     gA: ["Dude, the waves were perfect. Can you get me home before my board dries?", "Hey! Sandy feet, sorry. Here's the address.", "Smooth as a glassy morning. Thanks, man.", "That was choppier than the reef.", "Whoa, wipeout!"],
@@ -110,21 +141,24 @@
     LINES[v + '_good'] = [v, good]; LINES[v + '_bad'] = [v, bad]; LINES[v + '_bump'] = [v, bump];
   }
   const REGULARS = Object.keys(REGULAR);
+  // Some regulars have a small wish of their own.
+  const REGULAR_TWIST = { gA: 'thrill', gD: 'fragile', gE: 'rush', gF: 'rush' };
+  const CARGO = { theo: 'Records', gD: 'Cakes' };
 
   // Story rides, in order. twist: errand | fragile | scenic | rush | quiet | thrill
   const STORY = [
     { char: 'rosa', from: 'chapel', via: 'marina', to: 'market', twist: 'errand', fare: 34,
       hint: 'Two stops: the Marina, then the Night Market' },
-    { char: 'theo', from: 'station', to: 'hotel', twist: 'fragile', fare: 30, hint: 'Fragile records: avoid bumps' },
-    { char: 'june', from: 'museum', to: 'aquarium', twist: 'scenic', fare: 30, scenic: 6, hint: 'Scenic: 6 s of sea view on the Boardwalk' },
-    { char: 'kofi', from: 'tower', to: 'ferry', twist: 'rush', fare: 42, hint: 'Rush: beat the ferry clock' },
-    { char: 'nadia', from: 'hospital', to: 'lookout', twist: 'quiet', fare: 32, hint: 'Quiet ride: radio off, no horn' },
-    { char: 'ziggy', from: 'skate', to: 'rink', twist: 'thrill', fare: 36, hint: 'Thrill: go fast and slide corners' },
+    { char: 'theo', from: ['station', 'garden', 'diner'], to: 'hotel', twist: 'fragile', fare: 30, hint: 'Fragile records: avoid bumps' },
+    { char: 'june', from: ['museum', 'lookout', 'hotel'], to: ['aquarium', 'market'], twist: 'scenic', fare: 30, scenic: 6, hint: 'Scenic: 6 s of sea view on the Boardwalk' },
+    { char: 'kofi', from: ['tower', 'heights', 'lookout'], to: 'ferry', twist: 'rush', fare: 42, hint: 'Rush: beat the ferry clock' },
+    { char: 'nadia', from: 'hospital', to: ['lookout', 'heights', 'chapel'], twist: 'quiet', fare: 32, hint: 'Quiet ride: radio off, no horn' },
+    { char: 'ziggy', from: ['skate', 'diner', 'station'], to: 'rink', twist: 'thrill', fare: 36, hint: 'Thrill: go fast and slide corners' },
   ];
   const FINALE = { char: 'marisol', from: 'garden', to: 'lighthouse', twist: 'finale', fare: 60, hint: 'Reach Lighthouse Point before 9:00' };
 
   const TWIST_LABEL = { errand: 'Errand', fragile: 'Fragile', scenic: 'Scenic', rush: 'Rush', quiet: 'Quiet', thrill: 'Thrill', finale: 'Finale', regular: 'Fare' };
 
-  SF.Cast = { CHARACTERS, LINES, STORY, FINALE, TWIST_LABEL, REGULARS };
+  SF.Cast = { CHARACTERS, LINES, STORY, FINALE, TWIST_LABEL, REGULARS, REGULAR_TWIST, CARGO };
   if (typeof module !== 'undefined' && module.exports) module.exports = SF.Cast;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

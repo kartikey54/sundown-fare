@@ -79,7 +79,22 @@
     }
   }
 
+  // radio hosts talk between songs now and then, when nobody else is talking
+  let djAt = 25, djN = { 1: 0, 2: 0 };
+  function radioHost() {
+    if (!s.radio || ui.screen !== 'play' || voiceQ.length || clock < voiceUntil + 2) return;
+    if (s.ride && s.ride.t < 8) return; // let the passenger talk first
+    if (clock < djAt) return;
+    djAt = clock + 38 + Math.random() * 20;
+    if (s.radio === 1) {
+      const night = s.t > SF.Sim.SUNSET_T;
+      const id = night && djN[1] > 0 && !s.said.djnight ? (s.said.djnight = 1, 'djsun_4') : 'djsun_' + (djN[1]++ % 4);
+      voiceQ.push({ id, at: clock, quick: true });
+    } else voiceQ.push({ id: 'djlofi_' + (djN[2]++ % 4), at: clock, quick: true });
+  }
+
   function runVoices() {
+    radioHost();
     if (!voiceQ.length || clock < voiceUntil) return;
     voiceQ.sort((a, b) => a.at - b.at);
     while (voiceQ.length && voiceQ[0].quick && clock > voiceQ[0].at + 0.8) voiceQ.shift(); // stale reactions
@@ -205,7 +220,7 @@
   function updateRoute(dt) {
     routeT -= dt;
     if (routeT > 0 && ui.route && ui.route.key === goalKey()) return;
-    routeT = 0.35;
+    routeT = 1;
     const g = goal();
     if (!g || s.phase === 'end') { ui.route = r.route = null; return; }
     const pts = SF.findPath(world, s.player.x, s.player.y, g.x, g.y);
@@ -220,12 +235,7 @@
     out.push(pts[pts.length - 1]);
     ui.route = r.route = { pts: out, len: SF.pathLength(out), key: goalKey(), riding: !!s.ride };
   }
-  function goal() {
-    if (s.ride) return SF.Sim.target(s);
-    let best = null, bd = 1e9;
-    for (const h of s.hails) { let d = Math.hypot(h.from.x - s.player.x, h.from.y - s.player.y); if (h.kind !== 'regular') d *= 0.3; if (d < bd) { bd = d; best = h.from; } }
-    return best;
-  }
+  function goal() { return SF.Sim.suggestedGoal(s); }
   function goalKey() { const g = goal(); return g ? Math.round(g.x) + ',' + Math.round(g.y) : ''; }
 
   // voices load in the background; the game is playable at once

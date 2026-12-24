@@ -130,10 +130,12 @@ test('moods: fragile cargo loses records on bumps; quiet rider hates the radio; 
 });
 
 test('shift: same seed and same driving give the same evening', () => {
-  const a = play(21, 120).s, b = play(21, 120).s;
+  const a = play(21).s, b = play(21).s;
+  assert.equal(a.phase, 'end');
   assert.equal(a.money, b.money);
-  assert.equal(a.rides.length, b.rides.length);
+  assert.deepEqual(a.rides.map((r) => [r.char, r.stars, r.total]), b.rides.map((r) => [r.char, r.stars, r.total]));
   assert.equal(a.player.x, b.player.x);
+  assert.equal(a.traffic[5].x, b.traffic[5].x);
 });
 
 test('shift: the scripted driver works a full evening on several seeds and lights the beacon on most', () => {
@@ -206,4 +208,15 @@ test('challenge: each evening has one extra goal, checked at the end', () => {
   s.money = 450;
   const money = SF.Sim.CHALLENGES.find((c) => c.id === 'money');
   assert.ok(money.done(s));
+});
+
+test('ratings: the drop-off card explains every lost star', () => {
+  const r = { hail: { twist: 'regular', kind: 'story', fare: 20 }, t: 40, par: 30, bumps: 2, cargo: 5, scenic: 0, thrill: 0, radioOn: 0, horns: 0, waited: 75 };
+  const d = SF.Sim.rateDetail({}, r);
+  assert.equal(d.why.length, 3);
+  assert.ok(d.why[0].startsWith('Bumps x2'));
+  assert.ok(d.why.some((w) => w.startsWith('Slow by 10 s')));
+  assert.ok(d.why.some((w) => w.startsWith('Kept waiting 75 s')));
+  const perfect = SF.Sim.rateDetail({}, Object.assign({}, r, { t: 20, bumps: 0, waited: 5 }));
+  assert.deepEqual(perfect, { stars: 5, why: [] });
 });

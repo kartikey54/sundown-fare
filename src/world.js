@@ -292,15 +292,21 @@
     const s = snap(start), g = snap(goal);
     if (!s || !g) return null;
     const N = W * H, gScore = new Float32Array(N).fill(1e9), came = new Int32Array(N).fill(-1);
+    // binary heap of [f, index]
     const open = [], closed = new Uint8Array(N);
+    const push = (it) => { open.push(it); let i = open.length - 1; while (i > 0) { const p = (i - 1) >> 1; if (open[p][0] <= open[i][0]) break; [open[p], open[i]] = [open[i], open[p]]; i = p; } };
+    const pop = () => {
+      const top = open[0], last = open.pop();
+      if (open.length) { open[0] = last; let i = 0; for (;;) { const l = i * 2 + 1, r = l + 1; let m = i;
+        if (l < open.length && open[l][0] < open[m][0]) m = l; if (r < open.length && open[r][0] < open[m][0]) m = r;
+        if (m === i) break; [open[m], open[i]] = [open[i], open[m]]; i = m; } }
+      return top;
+    };
     const si = s[1] * W + s[0], gi = g[1] * W + g[0];
     gScore[si] = 0;
-    open.push([Math.abs(s[0] - g[0]) + Math.abs(s[1] - g[1]), si]);
+    push([Math.abs(s[0] - g[0]) + Math.abs(s[1] - g[1]), si]);
     while (open.length) {
-      let bi = 0;
-      for (let i = 1; i < open.length; i++) if (open[i][0] < open[bi][0]) bi = i;
-      const cur = open[bi][1];
-      open[bi] = open[open.length - 1]; open.pop();
+      const cur = pop()[1];
       if (cur === gi) break;
       if (closed[cur]) continue;
       closed[cur] = 1;
@@ -313,7 +319,7 @@
         const ng = gScore[cur] + 1;
         if (ng < gScore[ni]) {
           gScore[ni] = ng; came[ni] = cur;
-          open.push([ng + Math.abs(nx - g[0]) + Math.abs(ny - g[1]), ni]);
+          push([ng + Math.abs(nx - g[0]) + Math.abs(ny - g[1]), ni]);
         }
       }
     }

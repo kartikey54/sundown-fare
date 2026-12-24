@@ -208,6 +208,7 @@
     decodeRaw();
     const c = A.ctx, t = c.currentTime;
     if (A.current) { try { A.current.stop(); } catch (e) { /* already stopped */ } A.current = null; }
+    if (A.voiceEl && !A.voiceEl.paused) A.voiceEl.pause();
     const b = A.voices[id];
     let len = est;
     if (b) {
