@@ -129,7 +129,7 @@ How the voices were made:
 
 1. Every line lives in one table in `src/cast.js`, next to the character who says it. The game reads its subtitles from the same table.
 2. `tools/make_voices.py` sends each line to Kokoro with that character's voice. `tools/encode_voices.sh` trims the silence, evens out loudness and saves a small mp3.
-3. `tools/check_voices.py` plays each take to Whisper and scores how many of the scripted words it heard. In the first pass, 69 of 73 lines scored well. The four misses were one-word reactions like "Whoa!" and "Easy!", which were too short to hear clearly. They were rewritten as longer lines and voiced again. Lines added later went through the same check: every full sentence matched, and the few flags left are spelling only (Whisper writes "Woah" for "Whoa" and "Lofi" for "Lo-Fi").
+3. `tools/check_voices.py` plays each take to Whisper and scores how many of the scripted words it heard. In the first pass, 69 of 73 lines scored well. The four misses were one-word reactions like "Whoa!" and "Easy!", which were too short to hear clearly. They were rewritten as longer lines and voiced again. Lines added later went through the same check: every full sentence matched, and the few flags left are spelling only (Whisper writes "Woah" for "Whoa", "Lofi" for "Lo-Fi" and "$200" for "Two hundred dollars").
 
 Not AI: the scripted driver in `bot.js` is plain path finding and steering code. All graphics are drawn in code with Canvas 2D. All music and sound effects are synthesised in code with the Web Audio API. The trailer narration uses the macOS `say` voice, and ffmpeg cut the trailer.
 
