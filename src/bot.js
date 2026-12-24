@@ -39,6 +39,7 @@
     if (s.ride && s.ride.hail.twist === 'quiet') { if (s.radio !== 0) input.radio = true; }
     else if (s.radio === 0) input.radio = true;
 
+    if (s.phase !== 'play') { input.throttle = p.fwd > 2 ? -1 : 0; return input; } // watch the fireworks
     const goal = chooseGoal(s, b);
     if (!goal) { input.throttle = p.speed > 5 ? -0.5 : 0; return input; }
     const key = Math.round(goal.x) + ',' + Math.round(goal.y);
