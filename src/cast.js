@@ -22,12 +22,18 @@
       look: { skin: '#e8b48f', hair: '#ff5fa2', style: 'spiky', shirt: '#222831', extra: 'none' } },
     marisol: { name: 'Captain Marisol', role: 'Harbor master', voice: 'af_kore', color: '#fff3b0',
       look: { skin: '#c68a5e', hair: '#3b2416', style: 'long', shirt: '#1d3557', extra: 'captain' } },
-    gA: { name: 'Passenger', role: 'Fare', voice: 'af_sky', color: '#e0e0e0',
-      look: { skin: '#e2b48c', hair: '#6b3e26', style: 'short', shirt: '#6c757d', extra: 'none' } },
-    gB: { name: 'Passenger', role: 'Fare', voice: 'am_adam', color: '#e0e0e0',
-      look: { skin: '#9c6644', hair: '#222', style: 'crop', shirt: '#588157', extra: 'none' } },
-    gC: { name: 'Passenger', role: 'Fare', voice: 'bf_lily', color: '#e0e0e0',
-      look: { skin: '#f0cfb3', hair: '#c9a227', style: 'long', shirt: '#bc4749', extra: 'none' } },
+    gA: { name: 'Mo', role: 'Surfer', voice: 'am_liam', color: '#9ad0ff',
+      look: { skin: '#d9a066', hair: '#f2d16b', style: 'long', shirt: '#2ec4b6', extra: 'none' } },
+    gB: { name: 'Priya', role: 'Tourist', voice: 'af_river', color: '#ffb3c6',
+      look: { skin: '#a8704a', hair: '#1b1b1b', style: 'long', shirt: '#ff9f1c', extra: 'glasses' } },
+    gC: { name: 'Hank', role: 'Fisherman', voice: 'bm_lewis', color: '#c7d2fe',
+      look: { skin: '#e0b089', hair: '#9aa0a6', style: 'short', shirt: '#3d5a80', extra: 'cap' } },
+    gD: { name: 'Becca', role: 'Night baker', voice: 'af_alloy', color: '#ffe08a',
+      look: { skin: '#f1c7a5', hair: '#a0522d', style: 'bun', shirt: '#f4f1de', extra: 'none' } },
+    gE: { name: 'Leo', role: 'Late for curfew', voice: 'am_eric', color: '#b9fbc0',
+      look: { skin: '#7a4b2e', hair: '#111', style: 'crop', shirt: '#ef476f', extra: 'headphones' } },
+    gF: { name: 'Grace', role: 'Realtor', voice: 'bf_alice', color: '#e0c3fc',
+      look: { skin: '#f3d2bd', hair: '#5c3d2e', style: 'short', shirt: '#264653', extra: 'none' } },
   };
 
   const LINES = {
@@ -40,6 +46,10 @@
     lou_streak: ['lou', "Three five star rides in a row? Folks are talking about you."],
     lou_end_good: ['lou', "Beacon's lit. Port Halcyon thanks you, driver. Go home and get some sleep."],
     lou_end_bad: ['lou', "Beacon's dark tonight. Happens. We'll light it tomorrow. Go home, driver."],
+    lou_soon: ['lou', "Heads up, driver. Captain Marisol calls in at a quarter past eight. Wrap up what you're doing."],
+    lou_rich: ['lou', "Two hundred dollars, and the night is young. Not bad, driver."],
+    lou_dents: ['lou', "I'm hearing a lot of bumps out there. The cab has feelings too, you know."],
+    lou_two: ['lou', "Two of my folks are waiting on you. Pick your order, but don't keep them long."],
 
     rosa_pick: ['rosa', "Oh, thank goodness. My food truck battery died, and the Night Market opens at sunset. The spare is at the Marina. Then the market. Go, go, go!"],
     rosa_mid: ['rosa', "Got it! Okay. Night Market, please. Fifty people want tacos tonight."],
@@ -85,14 +95,21 @@
     marisol_good: ['marisol', "We made it! Watch the sky, driver. This one's for you."],
     marisol_bad: ['marisol', "Too late. The festival will wait for tomorrow."],
   };
-  // Regular fares: three voices share the same short lines.
-  const GENERIC = {
-    pick: ["Evening! Here's the address. No rush. Well, a little rush.", "Oh good, a cab. You know the place, right?", "Hey. Long day. Just get me there in one piece."],
-    good: ["Smooth ride. Keep the change.", "That was great, thank you!"],
-    bad: ["I've had calmer rides on a roller coaster.", "Well. I'm alive. Thanks, I guess."],
-    bump: ["Whoa, careful!", "Hey, easy there!"],
+  // Regular fares: six people, each with their own voice and lines.
+  const REGULAR = {
+    gA: ["Dude, the waves were perfect. Can you get me home before my board dries?", "Hey! Sandy feet, sorry. Here's the address.", "Smooth as a glassy morning. Thanks, man.", "That was choppier than the reef.", "Whoa, wipeout!"],
+    gB: ["Hi! I have a map, but I think it's upside down. Can you take me here?", "Is this the famous yellow taxi? I'm taking a picture.", "Five stars! You're going in my travel blog.", "Interesting city. Interesting driving.", "Oh my goodness!"],
+    gC: ["Evening. Long day on the water. Take your time. Not too much time.", "The smell is the fish, not me. Mostly.", "Steady hands. You'd make a fine deckhand.", "Rougher than a winter swell, that ride.", "Easy on the tiller!"],
+    gD: ["Night shift at the bakery. If I'm late, nobody gets croissants.", "Hi! I smell like bread, I know. Let's go.", "You're getting a free cinnamon roll tomorrow.", "The dough rose faster than we drove.", "Careful, I bruise like a peach!"],
+    gE: ["Please hurry. My mom thinks I'm already home.", "Okay, just drive. Normal speed. Like a responsible person.", "Made it! She'll never know. Thanks!", "I am so grounded.", "Not cool!"],
+    gF: ["I have a showing in ten minutes. Charm the traffic, would you?", "Lovely evening for a sale. Let's not be late.", "Superb. I'll recommend you to all my clients.", "I'll be leaving a review.", "My coffee!"],
   };
-  for (const v of ['gA', 'gB', 'gC']) for (const k in GENERIC) GENERIC[k].forEach((text, i) => { LINES[v + '_' + k + i] = [v, text]; });
+  for (const v in REGULAR) {
+    const [p0, p1, good, bad, bump] = REGULAR[v];
+    LINES[v + '_pick0'] = [v, p0]; LINES[v + '_pick1'] = [v, p1];
+    LINES[v + '_good'] = [v, good]; LINES[v + '_bad'] = [v, bad]; LINES[v + '_bump'] = [v, bump];
+  }
+  const REGULARS = Object.keys(REGULAR);
 
   // Story rides, in order. twist: errand | fragile | scenic | rush | quiet | thrill
   const STORY = [
@@ -108,6 +125,6 @@
 
   const TWIST_LABEL = { errand: 'Errand', fragile: 'Fragile', scenic: 'Scenic', rush: 'Rush', quiet: 'Quiet', thrill: 'Thrill', finale: 'Finale', regular: 'Fare' };
 
-  SF.Cast = { CHARACTERS, LINES, STORY, FINALE, TWIST_LABEL };
+  SF.Cast = { CHARACTERS, LINES, STORY, FINALE, TWIST_LABEL, REGULARS };
   if (typeof module !== 'undefined' && module.exports) module.exports = SF.Cast;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

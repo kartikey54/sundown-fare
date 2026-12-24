@@ -12,6 +12,8 @@
   const FINALE_AT = SHIFT * (135 / 180); // 20:15: the finale call comes in no matter what
   const STOP_SPEED = 34, ZONE = 62, BOARD_TIME = 0.45;
 
+  function rushTime(len) { return len / 215 + 9; }
+
   function clockMinutes(t) { return 18 * 60 + (SF.clamp(t, 0, SHIFT) / SHIFT) * 180; }
   function clockText(t) {
     const m = Math.floor(clockMinutes(t)), h = Math.floor(m / 60), mm = m % 60;
@@ -43,13 +45,19 @@
     const s = {
       seed, rnd, world, t: 0, phase: 'play', player,
       traffic: SF.Traffic.spawn(world, rnd, opts.traffic != null ? opts.traffic : 38, player),
-      gulls: makeGulls(world, rnd), hails: [], ride: null, money: 0, rides: [], storyIdx: 0, nextStoryAt: 1.5,
+      gulls: makeGulls(world, rnd), hails: [], ride: null, money: 0, rides: [], storyIdx: 0, storySpawned: 0, nextStoryAt: 1.5,
+      storyOrder: [0].concat(shuffle([1, 2, 3, 4, 5], rnd)), lastStation: 1, bumps: 0,
       finale: null, beacon: false, streak: 0, bestStreak: 0, radio: 1, events: [], said: {}, style: 0,
       nearCd: {}, nextRegularAt: 22, hailId: 0, fireworksT: 0, endReason: null, distance: 0, drift: 0,
       tutorial: opts.tutorial !== false,
     };
     say(s, 'lou_intro', 0.6);
     return s;
+  }
+
+  function shuffle(a, rnd) {
+    for (let i = a.length - 1; i > 0; i--) { const j = rnd.int(i + 1); const t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
   }
 
   function makeGulls(world, rnd) {
@@ -110,7 +118,7 @@
       const dp = Math.hypot(from.x - p.x, from.y - p.y);
       if (dp < 300 || dp > 2600) continue;
       if (s.hails.some((h) => Math.hypot(h.from.x - from.x, h.from.y - from.y) < 300)) continue;
-      return newHail(s, { char: s.rnd.pick(['gA', 'gB', 'gC']), from, to, twist: 'regular', fare: Math.round(10 + d / 130) }, 'regular');
+      return newHail(s, { char: s.rnd.pick(C().REGULARS), from, to, twist: 'regular', fare: Math.round(10 + d / 130) }, 'regular');
     }
     return null;
   }
@@ -127,15 +135,15 @@
     const p1 = SF.findPath(w, h.from.x, h.from.y, goal.x, goal.y) || [];
     let len = SF.pathLength(p1);
     if (h.via) len += SF.pathLength(SF.findPath(w, h.via.x, h.via.y, h.to.x, h.to.y) || []);
-    const par = len / 210 + 6;
-    const ride = { hail: h, t: 0, bumps: 0, cargo: 5, scenic: 0, thrill: 0, radioOn: 0, horns: 0,
-      stage: h.via ? 0 : 1, par, len, timer: h.twist === 'rush' ? len / 230 + 8 : null, said: {}, lastLine: -9, style: 0 };
+    const par = len / 185 + 8 + (h.via ? 5 : 0);
+    const ride = { hail: h, t: 0, bumps: 0, cargo: 5, scenic: 0, thrill: 0, radioOn: 0, horns: 0, waited: s.t - h.born,
+      stage: h.via ? 0 : 1, par, len, timer: h.twist === 'rush' ? rushTime(len) : null, said: {}, lastLine: -9, style: 0 };
     s.ride = ride;
     s.events.push({ type: 'pickup', hail: h });
-    if (h.kind === 'regular') say(s, h.char + '_pick' + s.rnd.int(3));
+    if (h.kind === 'regular') say(s, h.char + '_pick' + s.rnd.int(2));
     else say(s, h.char + '_pick');
     if (s.tutorial && !s.said.tut_drop) { s.said.tut_drop = 1; say(s, 'lou_tut_drop', 6); }
-    if (h.twist === 'quiet' && s.radio) ride.radioGrace = 4;
+    if (h.twist === 'quiet' && s.radio) ride.radioGrace = 6;
   }
 
   function rate(s, r) {
@@ -148,6 +156,7 @@
     if (h.twist === 'scenic' && r.scenic < h.scenic) st -= 2.5 * (1 - r.scenic / h.scenic);
     if (h.twist === 'thrill') st -= SF.clamp((0.45 - r.thrill / Math.max(1, r.t)) * 6, 0, 3);
     if (h.twist === 'quiet') st -= r.horns + Math.min(2, r.radioOn / 3);
+    if (h.kind === 'story' && r.waited > 30) st -= Math.min(1.5, (r.waited - 30) / 60); // kept waiting
     return SF.clamp(Math.round(st * 2) / 2, 0.5, 5);
   }
 
@@ -166,10 +175,10 @@
     s.rides.push(res);
     s.ride = null;
     s.events.push({ type: 'dropoff', result: res });
-    if (h.kind === 'regular') say(s, h.char + (good ? '_good' : '_bad') + s.rnd.int(2));
-    else say(s, h.char + (good ? '_good' : '_bad'));
+    say(s, h.char + (good ? '_good' : '_bad'));
     if (s.streak === 3) say(s, 'lou_streak', 3.5);
-    if (h.kind === 'story') { s.storyIdx++; s.nextStoryAt = s.t + 2.5; }
+    if (h.kind === 'story') { s.storyIdx++; s.nextStoryAt = Math.min(s.nextStoryAt, s.t + 2.5); }
+    if (!s.said.rich && s.money >= 200) { s.said.rich = 1; say(s, 'lou_rich', 4); }
     if (h.kind === 'finale') {
       s.beacon = true; s.phase = 'fireworks'; s.fireworksT = 0; s.endReason = 'beacon';
       s.events.push({ type: 'beacon' });
@@ -190,7 +199,10 @@
       s.events.push({ type: 'horn' });
       if (s.ride && s.ride.hail.twist === 'quiet') { s.ride.horns++; if (!s.ride.said.horn) { s.ride.said.horn = 1; say(s, 'nadia_horn', 0.3); } }
     }
-    if (input.radio) { s.radio = (s.radio + 1) % 3; s.events.push({ type: 'radio', station: s.radio }); }
+    if (input.radio) {
+      if (s.radio) { s.lastStation = s.radio; s.radio = 0; } else s.radio = s.lastStation === 1 ? 2 : 1;
+      s.events.push({ type: 'radio', station: s.radio });
+    }
 
     SF.Car.step(p, input, w, dt, s.traffic, s.events);
     s.distance += Math.hypot(p.x - prevX, p.y - prevY);
@@ -200,13 +212,15 @@
     for (const e of s.events) {
       if (e.type !== 'bump') continue;
       if (e.other) { e.other.stun = 1.2; e.other.honk = 0; e.other.blocked = 2; }
+      s.bumps++;
+      if (s.bumps === 14 && !s.said.dents) { s.said.dents = 1; say(s, 'lou_dents', 2); }
       const r = s.ride;
       if (r) {
         r.bumps++;
         if (r.hail.twist === 'fragile') r.cargo = Math.max(0, r.cargo - (e.impact > 160 ? 2 : 1));
         if (s.t - r.lastLine > 4) {
           r.lastLine = s.t;
-          say(s, r.hail.kind === 'regular' ? r.hail.char + '_bump' + s.rnd.int(2) : r.hail.char + '_bump', 0.15);
+          say(s, r.hail.char + '_bump', 0.15);
         }
       }
     }
@@ -226,16 +240,21 @@
 
     // the story: one special passenger at a time
     if (s.phase === 'play') {
-      const storyLeft = s.storyIdx < C().STORY.length;
-      const waitingStory = s.hails.some((h) => h.kind === 'story') || (s.ride && s.ride.hail.kind === 'story');
-      if (!s.finale && (!storyLeft || (s.t >= FINALE_AT && !(s.ride && s.ride.hail.kind === 'story')))) {
-        s.hails = s.hails.filter((h) => h.kind !== 'story');
+      // Story passengers call in one after another. If you are slow, the next
+      // one calls anyway (every 55 s), so you choose who to serve first.
+      const storyLeft = s.storySpawned < C().STORY.length;
+      const storyOpen = s.hails.filter((h) => h.kind === 'story').length + (s.ride && s.ride.hail.kind === 'story' ? 1 : 0);
+      if (!s.finale && ((!storyLeft && storyOpen === 0) || s.t >= FINALE_AT)) {
         s.finale = newHail(s, C().FINALE, 'finale');
         say(s, 'lou_finale', 0.5);
-      } else if (!s.finale && storyLeft && !waitingStory && s.t >= s.nextStoryAt) {
-        newHail(s, C().STORY[s.storyIdx], 'story');
-        if (s.storyIdx === 0 && s.tutorial) say(s, 'lou_tut_pick', 9);
+      } else if (!s.finale && storyLeft && storyOpen < 2 && s.t >= s.nextStoryAt) {
+        newHail(s, C().STORY[s.storyOrder[s.storySpawned]], 'story');
+        s.storySpawned++;
+        s.nextStoryAt = s.t + 55;
+        if (s.storySpawned === 1 && s.tutorial) say(s, 'lou_tut_pick', 9);
+        if (s.hails.filter((h) => h.kind === 'story').length === 2 && !s.said.two) { s.said.two = 1; say(s, 'lou_two', 3); }
       }
+      if (!s.said.soon && s.t >= FINALE_AT - 25 && !s.finale) { s.said.soon = 1; say(s, 'lou_soon'); }
       // regular fares keep the streets busy
       const regs = s.hails.filter((h) => h.kind === 'regular').length;
       if (s.t >= s.nextRegularAt && regs < 2) { spawnRegular(s); s.nextRegularAt = s.t + 7; }
@@ -245,7 +264,7 @@
     // pick up, ride, drop off
     // a passenger gets in after the taxi has stood still next to them for a moment
     let near = null;
-    if (!s.ride && p.speed < STOP_SPEED) for (const h of s.hails) if (Math.hypot(h.from.x - p.x, h.from.y - p.y) < ZONE) { near = h; break; }
+    if (!s.ride && s.phase === 'play' && p.speed < STOP_SPEED) for (const h of s.hails) if (Math.hypot(h.from.x - p.x, h.from.y - p.y) < ZONE) { near = h; break; }
     if (near && s.boarding && s.boarding.id === near.id) {
       s.boarding.t += dt;
       if (s.boarding.t >= BOARD_TIME) { s.boarding = null; startRide(s, near); }
@@ -336,6 +355,6 @@
     return { money: s.money, rides: n, avg, story, beacon: s.beacon, bestStreak: s.bestStreak, rank, distance: s.distance };
   }
 
-  SF.Sim = { create, update, target, clockText, clockMinutes, summary, rate, SHIFT, SUNSET_T, ZONE, STOP_SPEED, BOARD_TIME };
+  SF.Sim = { create, update, target, clockText, clockMinutes, summary, rate, rushTime, SHIFT, SUNSET_T, ZONE, STOP_SPEED, BOARD_TIME };
   if (typeof module !== 'undefined' && module.exports) module.exports = SF.Sim;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

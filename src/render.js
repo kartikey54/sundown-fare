@@ -392,6 +392,18 @@
     }
   }
 
+  function drawRoute(r, s) {
+    const rt = r.route;
+    if (!rt || rt.pts.length < 2) return;
+    const ctx = r.ctx;
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = rt.riding ? 'rgba(124,252,154,0.55)' : 'rgba(255,210,63,0.5)';
+    ctx.lineWidth = 7; ctx.setLineDash([2, 16]); ctx.lineDashOffset = -r.t * 40;
+    ctx.beginPath(); ctx.moveTo(rt.pts[0].x, rt.pts[0].y);
+    for (let i = 1; i < rt.pts.length; i++) ctx.lineTo(rt.pts[i].x, rt.pts[i].y);
+    ctx.stroke(); ctx.setLineDash([]);
+  }
+
   // --- cars -----------------------------------------------------------------
   function drawCar(ctx, x, y, a, color, kind, opts) {
     ctx.save(); ctx.translate(x, y); ctx.rotate(a);
@@ -557,11 +569,12 @@
     l.fillRect(0, 0, r.light.width, r.light.height);
     l.globalCompositeOperation = 'destination-out';
     const z = r.cam.z * sc;
+    // one soft dot sprite, scaled, instead of a new gradient per light (cheaper on phones)
+    if (!r.dot) r.dot = sprite('rgba(0,0,0,1)', 'rgba(0,0,0,0)');
+    if (!r.warm) r.warm = sprite('rgba(255,190,110,1)', 'rgba(255,190,110,0)');
     const glow = (x, y, rad, a) => {
-      const p = toScreen(r, x, y);
-      const g = l.createRadialGradient(p.x * sc, p.y * sc, 0, p.x * sc, p.y * sc, rad * z);
-      g.addColorStop(0, 'rgba(0,0,0,' + a + ')'); g.addColorStop(1, 'rgba(0,0,0,0)');
-      l.fillStyle = g; l.beginPath(); l.arc(p.x * sc, p.y * sc, rad * z, 0, TAU); l.fill();
+      const p = toScreen(r, x, y), R2 = rad * z;
+      l.globalAlpha = a; l.drawImage(r.dot, p.x * sc - R2, p.y * sc - R2, R2 * 2, R2 * 2); l.globalAlpha = 1;
     };
     const lamps = [];
     for (const n of s.world.nodes) if (inView(view, n.x, n.y, 200)) { lamps.push([n.x - 52, n.y - 52], [n.x + 52, n.y + 52]); }
@@ -593,11 +606,21 @@
     // warm additive glow
     ctx.globalCompositeOperation = 'lighter';
     worldTransform(r);
-    for (const [x, y] of lamps) { const gg = ctx.createRadialGradient(x, y, 0, x, y, 70); gg.addColorStop(0, 'rgba(255,190,110,' + 0.22 * sk.dark + ')'); gg.addColorStop(1, 'rgba(255,190,110,0)'); ctx.fillStyle = gg; ctx.fillRect(x - 70, y - 70, 140, 140); }
+    ctx.globalAlpha = 0.22 * sk.dark;
+    for (const [x, y] of lamps) ctx.drawImage(r.warm, x - 70, y - 70, 140, 140);
+    ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
     // lamp heads
     ctx.fillStyle = 'rgba(255,236,190,' + sk.dark + ')';
     for (const [x, y] of lamps) { ctx.beginPath(); ctx.arc(x, y, 3, 0, TAU); ctx.fill(); }
+  }
+
+  function sprite(c0, c1) {
+    const c = document.createElement('canvas'); c.width = c.height = 128;
+    const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gr.addColorStop(0, c0); gr.addColorStop(1, c1);
+    g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+    return c;
   }
 
   function drawFireworks(r) {
@@ -623,6 +646,7 @@
     drawSkids(r);
     drawDecor(r, s, view);
     drawShadows(r, s, view, sk);
+    drawRoute(r, s);
     drawZones(r, s);
     drawLights(r, s, view);
     drawTraffic(r, s, view, alpha);

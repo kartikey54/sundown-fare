@@ -28,7 +28,9 @@ Seven people in town have their own story tonight. Each one is voiced, and each 
 | Ziggy, skater | The Roller Rink, fast | Top speed and slides make him happy |
 | Captain Marisol | The beacon, before nine | The finale: cross the causeway to Lighthouse Point |
 
-Regular fares fill the streets in between. They pay less and only care that you are quick and smooth.
+Rosa always comes first. After her, the other five call in a different order every evening. If you are slow, the next one calls anyway, so you often have two stars waiting and must choose who goes first. People kept waiting rate you lower.
+
+Six regulars fill the streets in between: a surfer, a tourist, a fisherman, a night baker, a teenager late for curfew and a realtor. Each has a voice and lines of their own. They pay less and only care that you are quick and smooth.
 
 A few more things to play with:
 
@@ -37,7 +39,9 @@ A few more things to play with:
 - **A city that keeps moving.** About forty cars keep to their lane, stop at red lights and honk if you block them. Gulls take off when you drive past.
 - **The evening.** The light turns gold, then pink, then dark. Street lamps and headlights come on. Windows light up.
 - **Six districts.** Old Town, Palm Hills, Downtown, Heron Heights, the Harbor with its two piers, and the Boardwalk along the beach.
-- **A radio.** Two stations, both made live in the browser. Press R.
+- **A radio.** Two stations, both made live in the browser. Press R to turn it off or switch.
+- **A route on the road.** A dotted line shows the way along the streets, on the map and on the minimap.
+- **Something to come back for.** Each evening has a number (its seed). Your best shift and the best rating each story passenger gave you are saved. Can you get all seven to five stars?
 
 At the end you see who you drove, what each of them said about it, and your rank for the night.
 
@@ -70,7 +74,7 @@ Then open http://localhost:8000. Opening `index.html` straight from disk also wo
 
 ## How it is built
 
-Plain JavaScript and the Canvas 2D API. No engine, no image files. Every building, car, palm, gull and face is drawn in code. Engine, tyres, horn and both radio stations are made live with the Web Audio API. The only files the game loads are the 73 short voice lines (1.2 MB of mp3).
+Plain JavaScript and the Canvas 2D API. No engine, no image files. Every building, car, palm, gull and face is drawn in code. Engine, tyres, horn and both radio stations are made live with the Web Audio API. The only files the game loads are the 80 short voice lines (about 1.3 MB of mp3).
 
 ```mermaid
 flowchart LR
@@ -103,7 +107,7 @@ flowchart LR
 node --test test/*.test.js
 ```
 
-Fourteen tests: every landmark is on a road and reachable, the traffic network is connected, the car accelerates, slides and cannot pass through walls, traffic keeps moving and stops at red lights, a passenger only boards when you stop, the errand needs both stops in order, each passenger's mood scores as designed, the same seed gives the same evening, and the scripted driver works a full evening on six seeds and lights the beacon on most of them.
+Eighteen tests: every landmark is on a road and reachable, the traffic network is connected, the car accelerates, slides and cannot pass through walls, traffic keeps moving and stops at red lights, a passenger only boards when you stop, the errand needs both stops in order, each passenger's mood scores as designed, story order changes by evening, a second story passenger calls if you are slow, waiting lowers the rating, the radio turns off in one press, the same seed gives the same evening, and the scripted driver works a full evening on six seeds and lights the beacon on most of them.
 
 `tools/playtest.js` drives the real page in a headless browser through keyboard, touch and pause, and checks for errors on desktop and phone sizes.
 
@@ -116,8 +120,14 @@ The rules ask every entry to say which tools and models were used and what each 
 |---|---|
 | Claude Code (Anthropic's coding agent, Claude Opus model) | Wrote the game code, the tests and the tools. Designed the city layout, the passengers, their moods and the scoring. Wrote the dialogue and this README. Played the game in a headless browser with Playwright to test it and take the screenshots. |
 | Claude (Anthropic) as a reviewer | Read the game and the submission against the judging criteria before submitting, and pointed at weak spots to fix. |
-| Kokoro-82M (open voice model, Apache 2.0), run locally with mlx-audio | Spoke all 73 lines for the 11 characters. `tools/make_voices.py` turns the script in `src/cast.js` into audio. |
-| Whisper base.en (open speech-to-text model), run locally with mlx-audio | Listened to every voice line and compared it with the script (`tools/check_voices.py`). It flagged one-word lines that were hard to hear, and those were rewritten. |
+| Kokoro-82M (open voice model, Apache 2.0), run locally with mlx-audio | Spoke all 80 lines for the 14 characters, each with its own voice. |
+| Whisper base.en (open speech-to-text model), run locally with mlx-audio | Listened to every voice line and compared it with the script. |
+
+How the voices were made:
+
+1. Every line lives in one table in `src/cast.js`, next to the character who says it. The game reads its subtitles from the same table.
+2. `tools/make_voices.py` sends each line to Kokoro with that character's voice. `tools/encode_voices.sh` trims the silence, evens out loudness and saves a small mp3.
+3. `tools/check_voices.py` plays each take to Whisper and scores how many of the scripted words it heard. In the first pass, 69 of 73 lines scored well. The four misses were one-word reactions like "Whoa!" and "Easy!", which were too short to hear clearly. They were rewritten as longer lines and voiced again.
 
 Not AI: the scripted driver in `bot.js` is plain path finding and steering code. All graphics are drawn in code with Canvas 2D. All music and sound effects are synthesised in code with the Web Audio API. The trailer narration uses the macOS `say` voice, and ffmpeg cut the trailer.
 

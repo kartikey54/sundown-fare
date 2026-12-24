@@ -69,7 +69,7 @@
       const rt = gp.buttons[7] ? gp.buttons[7].value : 0, lt = gp.buttons[6] ? gp.buttons[6].value : 0;
       if (rt > 0.05 || lt > 0.05) throttle = rt - lt;
       if (b(0)) handbrake = true;
-      edge(0, 'confirm'); edge(1, 'horn'); edge(3, 'radio'); edge(9, 'pause'); edge(8, 'pause'); edge(12, 'up'); edge(13, 'down');
+      edge(0, 'confirm'); edge(1, 'horn'); edge(3, 'radio'); edge(9, 'pause'); edge(8, 'mute'); edge(12, 'up'); edge(13, 'down');
       break;
     }
     return { drive: { throttle, steer, handbrake }, actions };

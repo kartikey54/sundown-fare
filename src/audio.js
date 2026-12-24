@@ -41,6 +41,7 @@
     const vn = c.createBufferSource(); vn.buffer = A.noise; vn.loop = true; vn.playbackRate.value = 0.37; vn.connect(vf).connect(A.vinyl).connect(A.music); vn.start();
     A.nextT = c.currentTime + 0.1;
     A.timer = setInterval(schedule, 25);
+    decodeRaw();
   };
 
   A.setMuted = function (m) {
@@ -212,7 +213,8 @@
     if (b) {
       const src = c.createBufferSource(); src.buffer = b;
       src.connect(A.voice); src.start(t + 0.05); A.current = src; len = b.duration;
-    } else if (A.fileMode) {
+    } else {
+      // not decoded yet (or opened from disk): stream the file instead
       if (!A.voiceEl) A.voiceEl = new Audio();
       A.voiceEl.src = 'voices/' + id + '.mp3';
       A.voiceEl.volume = A.muted ? 0 : 1;

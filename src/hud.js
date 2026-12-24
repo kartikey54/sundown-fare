@@ -133,23 +133,24 @@
     const fy = pad + 66 * u, fw = 260 * u;
     if (s.ride) {
       const h = s.ride.hail, ch = C[h.char], ride = s.ride;
+      ride.routeLen = ui.route && ui.route.len;
       const fh = 112 * u;
       panel(ctx, pad, fy, fw, fh, 12 * u);
       portrait(ctx, ch.look, pad + 34 * u, fy + 36 * u, 48 * u);
-      txt(ctx, ch.name, pad + 66 * u, fy + 22 * u, 16 * u, h.kind === 'regular' ? '#fff' : ch.color, 'left', 800);
-      txt(ctx, h.kind === 'regular' ? 'Regular fare' : ch.role, pad + 66 * u, fy + 41 * u, 11.5 * u, '#c9c9d9');
+      txt(ctx, ch.name + (h.kind === 'regular' ? '' : '  \u2605'), pad + 66 * u, fy + 22 * u, 16 * u, h.kind === 'regular' ? '#fff' : ch.color, 'left', 800);
+      txt(ctx, ch.role, pad + 66 * u, fy + 41 * u, 11.5 * u, '#c9c9d9');
       const tgt = SF.Sim.target(s);
-      const dist = Math.round(Math.hypot(tgt.x - s.player.x, tgt.y - s.player.y) / 48 * 3.5);
-      txt(ctx, 'To ' + tgt.name + '  ' + dist + ' m', pad + 14 * u, fy + 72 * u, 12.5 * u, '#7CFC9A', 'left', 700);
+      const dist = metres(ride.routeLen != null ? ride.routeLen : Math.hypot(tgt.x - s.player.x, tgt.y - s.player.y));
+      txt(ctx, 'To ' + tgt.name + '  ' + dist, pad + 14 * u, fy + 72 * u, 12.5 * u, '#7CFC9A', 'left', 700);
       // twist meter
       const my = fy + 94 * u, mx = pad + 14 * u, mw = fw - 28 * u;
       const label = SF.Cast.TWIST_LABEL[h.twist];
       let v = null, info = '';
       if (h.twist === 'fragile') { v = ride.cargo / 5; info = 'Records: ' + ride.cargo + '/5'; }
       else if (h.twist === 'scenic') { v = Math.min(1, ride.scenic / h.scenic); info = 'Sea view ' + ride.scenic.toFixed(0) + '/' + h.scenic + ' s'; }
-      else if (h.twist === 'rush') { v = Math.max(0, ride.timer) / (ride.len / 230 + 8); info = 'Ferry leaves in ' + Math.max(0, ride.timer).toFixed(0) + ' s'; }
+      else if (h.twist === 'rush') { v = Math.max(0, ride.timer) / SF.Sim.rushTime(ride.len); info = 'Ferry leaves in ' + Math.max(0, ride.timer).toFixed(0) + ' s'; }
       else if (h.twist === 'quiet') { v = s.radio ? 0.2 : 1; info = s.radio ? 'Turn the radio off (R)' : 'Quiet ride'; }
-      else if (h.twist === 'thrill') { v = Math.min(1, ride.thrill / Math.max(4, ride.t * 0.45)); info = 'Thrill: speed and slides'; }
+      else if (h.twist === 'thrill') { v = Math.min(1, ride.thrill / Math.max(1, ride.t) / 0.45); info = 'Thrill: speed and slides'; }
       else if (h.twist === 'errand') { v = ride.stage === 0 ? 0.5 : 1; info = ride.stage === 0 ? 'Stop 1 of 2: Marina' : 'Stop 2 of 2: Night Market'; }
       else if (h.twist === 'finale') { v = 1 - SF.clamp(s.t / SF.Sim.SHIFT, 0, 1); info = 'Beacon lights at 9:00'; }
       else { v = SF.clamp(1 - ride.t / ride.par, 0, 1); info = 'Tip shrinks with time'; }
@@ -158,10 +159,16 @@
       ctx.fillStyle = v > 0.5 ? '#7CFC9A' : v > 0.25 ? '#ffd23f' : '#ff6b6b';
       rr(ctx, mx, my + 8 * u, Math.max(4 * u, mw * v), 5 * u, 2.5 * u); ctx.fill();
     } else if (s.phase === 'play') {
-      panel(ctx, pad, fy, fw, 52 * u, 12 * u);
-      const story = s.hails.find((h) => h.kind !== 'regular');
+      const stories = s.hails.filter((h) => h.kind !== 'regular');
+      panel(ctx, pad, fy, fw, (34 + Math.max(1, stories.length) * 19) * u, 12 * u);
       txt(ctx, 'Vacant', pad + 14 * u, fy + 17 * u, 13 * u, '#ffd23f', 'left', 800);
-      txt(ctx, story ? (story.kind === 'finale' ? 'Captain Marisol is waiting' : C[story.char].name + ' is waiting (star)') : 'Find a fare: stop next to a waving person', pad + 14 * u, fy + 36 * u, 11.5 * u, '#e8e8f0');
+      if (!stories.length) txt(ctx, 'Find a fare: stop next to a waving person', pad + 14 * u, fy + 36 * u, 11.5 * u, '#e8e8f0');
+      stories.forEach((h, i) => {
+        const wt = Math.floor(s.t - h.born);
+        const late = h.kind === 'story' && wt > 30;
+        txt(ctx, '\u2605 ' + C[h.char].name + ' at ' + h.from.name, pad + 14 * u, fy + (36 + i * 19) * u, 11.5 * u, h.kind === 'finale' ? '#fff3b0' : '#e8e8f0');
+        txt(ctx, Math.floor(wt / 60) + ':' + String(wt % 60).padStart(2, '0'), pad + fw - 14 * u, fy + (36 + i * 19) * u, 11.5 * u, late ? '#ff6b6b' : '#9aa0c0', 'right', 700);
+      });
     }
 
     // where to go: arrow around the taxi and at the screen edge
@@ -180,14 +187,14 @@
         const m = 34 * u;
         const ex = SF.clamp(p.x + Math.cos(a) * 2000, m, W - m), ey = SF.clamp(p.y + Math.sin(a) * 2000, 80 * u, H - m);
         const k = Math.min(Math.abs((W / 2 - m) / (Math.cos(a) || 1e-6)), Math.abs((H / 2 - m) / (Math.sin(a) || 1e-6)));
-        const ax = SF.clamp(W / 2 + Math.cos(a) * k, m, W - m), ay = SF.clamp(H / 2 + Math.sin(a) * k, 80 * u, H - m);
+        const ax = SF.clamp(W / 2 + Math.cos(a) * k, m + 20 * u, W - m - 20 * u), ay = SF.clamp(H / 2 + Math.sin(a) * k, 120 * u, H - (ui.touch ? 280 : 200) * u);
         void ex; void ey;
         ctx.save(); ctx.translate(ax, ay); ctx.rotate(a);
         ctx.fillStyle = 'rgba(12,14,34,0.8)'; ctx.beginPath(); ctx.arc(0, 0, 16 * u, 0, TAU); ctx.fill();
         ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(11 * u, 0); ctx.lineTo(-5 * u, -8 * u); ctx.lineTo(-5 * u, 8 * u); ctx.closePath(); ctx.fill();
         ctx.restore();
-        const dm = Math.round(Math.hypot(goal.x - s.player.x, goal.y - s.player.y) / 48 * 3.5);
-        txt(ctx, dm + ' m', ax - Math.cos(a) * 30 * u, ay - Math.sin(a) * 30 * u, 11 * u, col, 'center', 800);
+        const dm = metres(ui.route && ui.route.len != null ? ui.route.len : Math.hypot(goal.x - s.player.x, goal.y - s.player.y));
+        txt(ctx, dm, ax - Math.cos(a) * 34 * u, ay - Math.sin(a) * 30 * u, 11 * u, col, 'center', 800);
       }
     }
 
@@ -199,6 +206,11 @@
     ctx.imageSmoothingEnabled = false; ctx.drawImage(ui.mini, mx, myy, ms, mh); ctx.imageSmoothingEnabled = true;
     const toM = (x, y) => [mx + (x / s.world.width) * ms, myy + (y / s.world.height) * mh];
     for (const h of s.hails) { const [x, y] = toM(h.from.x, h.from.y); ctx.fillStyle = h.kind === 'regular' ? '#fff' : '#ffd23f'; ctx.beginPath(); ctx.arc(x, y, (h.kind === 'regular' ? 2.5 : 4) * u, 0, TAU); ctx.fill(); }
+    if (ui.route) {
+      ctx.strokeStyle = s.ride ? '#7CFC9A' : '#ffd23f'; ctx.lineWidth = 2 * u; ctx.beginPath();
+      ui.route.pts.forEach((pt, i) => { const [x, y] = toM(pt.x, pt.y); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
+      ctx.stroke();
+    }
     const tg = SF.Sim.target(s);
     if (tg) { const [x, y] = toM(tg.x, tg.y); ctx.strokeStyle = '#7CFC9A'; ctx.lineWidth = 2 * u; ctx.beginPath(); ctx.arc(x, y, 5 * u, 0, TAU); ctx.stroke(); }
     { const [x, y] = toM(s.player.x, s.player.y); ctx.save(); ctx.translate(x, y); ctx.rotate(s.player.a); ctx.fillStyle = '#ffcc1a'; ctx.beginPath(); ctx.moveTo(6 * u, 0); ctx.lineTo(-4 * u, -4 * u); ctx.lineTo(-4 * u, 4 * u); ctx.fill(); ctx.restore(); }
@@ -220,7 +232,7 @@
       const ch = C[ui.sub.who];
       portrait(ctx, ch.look, sxx + 32 * u, syy + sh / 2, 40 * u);
       txt(ctx, ch.name + (ui.sub.who === 'lou' ? ' (dispatch radio)' : ''), sxx + 62 * u, syy + 16 * u, 12 * u, ch.color, 'left', 800);
-      wrap(ctx, ui.sub.text, sxx + 62 * u, syy + 36 * u, sw - 76 * u, 14 * u, 2);
+      wrap(ctx, ui.sub.text, sxx + 62 * u, syy + 36 * u, sw - 76 * u, 14 * u, 2, ui.sub.len ? SF.clamp(1 - (ui.subT - 0.8) / ui.sub.len, 0, 1) : 0);
       ctx.globalAlpha = 1;
     }
 
@@ -231,7 +243,7 @@
       ctx.globalAlpha = Math.min(1, ui.rating.t * 2.5);
       panel(ctx, x, y, w, h, 14 * u, 0.88);
       portrait(ctx, ch.look, x + 40 * u, y + 44 * u, 52 * u);
-      txt(ctx, res.kind === 'regular' ? 'Fare complete' : ch.name, x + 78 * u, y + 24 * u, 16 * u, '#fff', 'left', 800);
+      txt(ctx, ch.name, x + 78 * u, y + 24 * u, 16 * u, '#fff', 'left', 800);
       stars(ctx, res.stars, x + 88 * u, y + 52 * u, 10 * u);
       txt(ctx, 'Fare $' + res.fare + '   Tip $' + res.tip + (res.style ? '   Style $' + res.style : ''), x + 20 * u, y + 88 * u, 12.5 * u, '#c9c9d9');
       txt(ctx, '+$' + res.total, x + w - 20 * u, y + 88 * u, 18 * u, '#7CFC9A', 'right', 800);
@@ -259,7 +271,12 @@
     return best;
   }
 
-  function wrap(ctx, text, x, y, maxW, size, maxLines) {
+  function metres(px) {
+    const m = px / 48 * 10; // one tile is about ten metres
+    return m >= 1000 ? (m / 1000).toFixed(1) + ' km' : Math.round(m / 10) * 10 + ' m';
+  }
+
+  function wrap(ctx, text, x, y, maxW, size, maxLines, progress) {
     ctx.font = '500 ' + size + 'px ' + FONT; ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     const words = text.split(' '); let line = '', ln = 0;
     const lines = [];
@@ -268,8 +285,10 @@
       if (ctx.measureText(test).width > maxW && line) { lines.push(line); line = w; } else line = test;
     }
     lines.push(line);
-    // long lines: show the last two lines so the newest words stay visible
-    const show = lines.length > maxLines ? lines.slice(lines.length - maxLines) : lines;
+    // long lines page through in step with the voice
+    const pages = Math.ceil(lines.length / maxLines);
+    const pg = Math.min(pages - 1, Math.floor((progress || 0) * pages));
+    const show = lines.slice(pg * maxLines, pg * maxLines + maxLines);
     for (const l of show) { ctx.fillText(l, x, y + ln * size * 1.3 - (show.length - 1) * size * 0.4); ln++; }
   }
 
@@ -317,6 +336,9 @@
       : ['Drive: WASD or arrows. Space: handbrake slide. H: horn. R: radio.', 'Stop next to a waving person to pick them up. Gamepad works too.', 'P or Esc: pause. M: mute.'];
     lines.forEach((l, i) => txt(ctx, l, W / 2, H * 0.6 + i * 24 * u, 14 * u, '#e8e8f0', 'center', 500));
     if (ui.best) txt(ctx, 'Best shift: $' + ui.best.money + '  (' + ui.best.rank + ')', W / 2, H * 0.6 + lines.length * 24 * u + 18 * u, 14 * u, '#7CFC9A', 'center', 700);
+    const med = ui.medals || {}, all = SF.Cast.STORY.map((d) => d.char).concat(['marisol']);
+    const five = all.filter((c) => med[c] >= 5).length;
+    if (Object.keys(med).length) txt(ctx, 'Five-star passengers: ' + five + ' / 7', W / 2, H * 0.6 + lines.length * 24 * u + 42 * u, 14 * u, '#ffd23f', 'center', 700);
     if (ui.loading) txt(ctx, 'Voices loading: ' + ui.loading, W / 2, H - 24 * u, 11 * u, '#9aa0c0', 'center', 500);
   }
 
@@ -342,7 +364,7 @@
     const w = Math.min(W - 24, 640 * u), h = Math.min(H - 24, 620 * u), x = W / 2 - w / 2, y = H / 2 - h / 2;
     panel(ctx, x, y, w, h, 18 * u, 0.92);
     txt(ctx, sum.beacon ? 'THE LAST LIGHT IS LIT' : 'END OF SHIFT', W / 2, y + 40 * u, 30 * u, sum.beacon ? '#fff3b0' : '#ffd23f', 'center', 900);
-    txt(ctx, sum.rank, W / 2, y + 74 * u, 18 * u, '#ff7a59', 'center', 800);
+    txt(ctx, sum.rank + '   \u00b7   Evening #' + s.seed, W / 2, y + 74 * u, 18 * u, '#ff7a59', 'center', 800);
     const cols = [['Earned', '$' + sum.money], ['Rides', '' + sum.rides], ['Avg rating', sum.avg.toFixed(1)], ['Best streak', '' + sum.bestStreak]];
     cols.forEach(([k, v], i) => {
       const cx = x + (i + 0.5) * (w / 4);
@@ -364,6 +386,8 @@
       txt(ctx, quote, x + 62 * u, ry + rowH / 2 + 9 * u, 11 * u, res ? '#d8d8e8' : '#6b6f8a', 'left', 500);
       ctx.restore();
       if (res) stars(ctx, res.stars, x + w - 118 * u, ry + rowH / 2, 8 * u);
+      const best = (ui.medalsBefore || {})[c] || 0;
+      if (res && res.stars > best) txt(ctx, 'NEW', x + w - 24 * u, ry + rowH / 2, 10 * u, '#7CFC9A', 'right', 800);
     });
     const pulse = 0.6 + 0.4 * Math.sin(t * 3);
     ctx.globalAlpha = pulse;

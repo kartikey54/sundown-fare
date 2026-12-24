@@ -26,7 +26,9 @@ const check = (ok, name) => { console.log((ok ? 'PASS ' : 'FAIL ') + name); if (
     check(await p.evaluate(() => window.__sf.state.player.fwd) < -20, 'holding Down brakes, then reverses');
     await p.keyboard.press('KeyR');
     await p.waitForTimeout(100);
-    check(await p.evaluate(() => window.__sf.state.radio) === 2, 'R changes the radio station');
+    check(await p.evaluate(() => window.__sf.state.radio) === 0, 'R turns the radio off in one press');
+    await p.keyboard.press('KeyR'); await p.waitForTimeout(100);
+    check(await p.evaluate(() => window.__sf.state.radio) === 2, 'R again tunes the other station');
     await p.keyboard.press('KeyP'); await p.waitForTimeout(100);
     check(await p.evaluate(() => window.__sf.screen) === 'pause', 'P pauses');
     const t1 = await p.evaluate(() => window.__sf.state.t);
@@ -40,7 +42,7 @@ const check = (ok, name) => { console.log((ok ? 'PASS ' : 'FAIL ') + name); if (
     await p.keyboard.press('KeyM'); await p.waitForTimeout(100);
     check(await p.evaluate(() => window.__sf.ui.muted) === true, 'M mutes');
     // drive to Rosa with the bot, then let the evening run out fast
-    await p.evaluate(() => { window.__sf.setAuto(true); window.__sf.step(40000); });
+    await p.evaluate(() => { window.__sf.setAuto(true); window.__sf.step(70000); });
     check(await p.evaluate(() => window.__sf.state.rides.length >= 1), 'first ride completes');
     await p.evaluate(() => { const s = window.__sf; while (s.screen === 'play') s.step(2000); s.step(4000); });
     check(await p.evaluate(() => window.__sf.screen) === 'end', 'shift ends on the summary screen');

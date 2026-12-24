@@ -164,3 +164,36 @@ test('cast: every spoken line has a voice file and every character has a voice',
     assert.ok(fs.existsSync(path.join(__dirname, '..', 'voices', id + '.mp3')), 'missing voices/' + id + '.mp3');
   }
 });
+
+test('story: Rosa always opens, the rest come in a different order on different evenings', () => {
+  const orders = new Set();
+  for (let seed = 1; seed <= 8; seed++) {
+    const s = SF.Sim.create(seed, { world });
+    assert.equal(s.storyOrder[0], 0);
+    orders.add(s.storyOrder.join(','));
+  }
+  assert.ok(orders.size >= 4, orders.size + ' different orders');
+});
+
+test('story: if you ignore a story passenger, the next one calls anyway and you choose who goes first', () => {
+  const s = SF.Sim.create(3, { world, traffic: 0 });
+  while (s.t < 60) SF.Sim.update(s, DT, {});
+  const stories = s.hails.filter((h) => h.kind === 'story');
+  assert.equal(stories.length, 2);
+});
+
+test('story: a passenger kept waiting rates the ride lower', () => {
+  const base = { hail: { twist: 'fragile', kind: 'story', fare: 30 }, t: 20, par: 30, bumps: 0, cargo: 5, scenic: 0, thrill: 0, radioOn: 0, horns: 0, waited: 10 };
+  const kept = Object.assign({}, base, { waited: 120 });
+  assert.equal(SF.Sim.rate({}, base), 5);
+  assert.equal(SF.Sim.rate({}, kept), 3.5);
+});
+
+test('radio: one press turns any station off, the next press tunes the other station', () => {
+  const s = SF.Sim.create(2, { world, traffic: 0 });
+  assert.equal(s.radio, 1);
+  SF.Sim.update(s, DT, { radio: true }); assert.equal(s.radio, 0);
+  SF.Sim.update(s, DT, { radio: true }); assert.equal(s.radio, 2);
+  SF.Sim.update(s, DT, { radio: true }); assert.equal(s.radio, 0);
+  SF.Sim.update(s, DT, { radio: true }); assert.equal(s.radio, 1);
+});

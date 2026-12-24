@@ -15,7 +15,7 @@
   const ui = {
     screen: 'title', touch: ('ontouchstart' in root) && root.matchMedia('(pointer: coarse)').matches,
     muted: store.get('muted', false) || params.get('mute') === '1', subtitles: store.get('subtitles', true),
-    reduced: store.get('reduced', reducedPref), best: store.get('best', null), menuSel: 0,
+    reduced: store.get('reduced', reducedPref), best: store.get('best', null), medals: store.get('medals', {}), menuSel: 0,
     sub: null, subT: 0, toast: null, rating: null, buttons: [], loading: '',
   };
   const r = SF.Render.create(canvas);
@@ -69,6 +69,9 @@
           endAt = clock + (e.reason === 'beacon' ? 0.5 : 2.2);
           const sum = SF.Sim.summary(s);
           if (!ui.best || sum.money > ui.best.money) { ui.best = { money: sum.money, rank: sum.rank }; store.set('best', ui.best); ui.newBest = true; }
+          ui.medalsBefore = Object.assign({}, ui.medals);
+          for (const res of s.rides) if (res.kind !== 'regular') ui.medals[res.char] = Math.max(ui.medals[res.char] || 0, res.stars);
+          store.set('medals', ui.medals);
           break;
         }
         default: break;
@@ -86,7 +89,7 @@
     const line = SF.Cast.LINES[v.id];
     const len = SF.Audio.say(v.id, line[1]);
     voiceUntil = clock + len + 0.35;
-    ui.sub = { who: line[0], text: line[1] }; ui.subT = len + 0.8;
+    ui.sub = { who: line[0], text: line[1], len }; ui.subT = len + 0.8;
   }
 
   // --- actions ---------------------------------------------------------------
@@ -179,9 +182,12 @@
     if (ui.screen === 'play' && s.phase === 'end') ui.screen = 'end';
     if (ui.screen === 'play' || ui.screen === 'end') runVoices();
     SF.Audio.drive(s.player, driveIn.throttle, ui.screen === 'play');
-    if (ui.subT > 0) ui.subT -= dt;
-    if (ui.toast) ui.toast.t -= dt;
-    if (ui.rating) ui.rating.t -= dt;
+    if (ui.screen !== 'pause') {
+      if (ui.subT > 0) ui.subT -= dt;
+      if (ui.toast) ui.toast.t -= dt;
+      if (ui.rating) ui.rating.t -= dt;
+    }
+    updateRoute(dt);
 
     SF.Render.frame(r, s, ui.screen === 'pause' ? 0 : dt, running ? acc / STEP : 1);
     const ctx = r.ctx;
@@ -193,6 +199,34 @@
       if (ui.screen === 'end' && clock > endAt) SF.HUD.summary(ctx, r.w, r.h, s, ui, r.t);
     }
   }
+
+  // the route to the current goal, along the roads (refreshed a few times a second)
+  let routeT = 0;
+  function updateRoute(dt) {
+    routeT -= dt;
+    if (routeT > 0 && ui.route && ui.route.key === goalKey()) return;
+    routeT = 0.35;
+    const g = goal();
+    if (!g || s.phase === 'end') { ui.route = r.route = null; return; }
+    const pts = SF.findPath(world, s.player.x, s.player.y, g.x, g.y);
+    if (!pts) { ui.route = r.route = null; return; }
+    pts.push({ x: g.x, y: g.y });
+    // keep only the corners
+    const out = [{ x: s.player.x, y: s.player.y }];
+    for (let i = 1; i < pts.length - 1; i++) {
+      const a = pts[i - 1], b = pts[i], c = pts[i + 1];
+      if ((b.x - a.x) * (c.y - b.y) - (b.y - a.y) * (c.x - b.x) !== 0) out.push(b);
+    }
+    out.push(pts[pts.length - 1]);
+    ui.route = r.route = { pts: out, len: SF.pathLength(out), key: goalKey(), riding: !!s.ride };
+  }
+  function goal() {
+    if (s.ride) return SF.Sim.target(s);
+    let best = null, bd = 1e9;
+    for (const h of s.hails) { let d = Math.hypot(h.from.x - s.player.x, h.from.y - s.player.y); if (h.kind !== 'regular') d *= 0.3; if (d < bd) { bd = d; best = h.from; } }
+    return best;
+  }
+  function goalKey() { const g = goal(); return g ? Math.round(g.x) + ',' + Math.round(g.y) : ''; }
 
   // voices load in the background; the game is playable at once
   SF.Audio.loadVoices(Object.keys(SF.Cast.LINES), (n, total) => { ui.loading = n < total ? n + ' / ' + total : ''; });
