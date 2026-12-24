@@ -85,7 +85,10 @@
     // tonight's challenge, under the money
     if (s.challenge && !narrow) {
       const ok = s.challenge.done(s);
-      txt(ctx, (ok ? '\u2713 ' : 'Challenge: ') + s.challenge.text, pad + 170 * u, pad + 28 * u, 12 * u, ok ? '#7CFC9A' : '#e8e8f0', 'left', 700);
+      const ct = (ok ? '\u2713 ' : 'Challenge: ') + s.challenge.text;
+      ctx.font = '700 ' + 12 * u + 'px ' + FONT;
+      panel(ctx, pad + 160 * u, pad + 14 * u, ctx.measureText(ct).width + 22 * u, 28 * u, 14 * u, 0.7);
+      txt(ctx, ct, pad + 171 * u, pad + 28 * u, 12 * u, ok ? '#7CFC9A' : '#e8e8f0', 'left', 700);
     }
 
     // clock and the sun track
