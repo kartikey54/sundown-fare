@@ -545,7 +545,7 @@
     const ctx = r.ctx;
     ctx.setTransform(r.dpr, 0, 0, r.dpr, 0, 0);
     // golden hour and pink dusk grade
-    if (sk.gold > 0.01) { ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = 'rgba(255,150,60,' + (0.45 * sk.gold) + ')'; ctx.fillRect(0, 0, r.w, r.h); }
+    const warm = Math.max(sk.gold, 0.35 * (1 - sk.dark)); if (warm > 0.01) { ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = 'rgba(255,140,50,' + (0.7 * warm) + ')'; ctx.fillRect(0, 0, r.w, r.h); }
     if (sk.pink > 0.01) { ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = 'rgba(255,80,150,' + (0.4 * sk.pink) + ')'; ctx.fillRect(0, 0, r.w, r.h); }
     ctx.globalCompositeOperation = 'source-over';
     if (sk.dark < 0.02) return;

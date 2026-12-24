@@ -165,6 +165,20 @@
     }
   }
 
+  // Renders a stretch of a radio station offline (used to score the trailer).
+  A.renderRadio = function (seconds, station) {
+    const sr = 44100, off = new OfflineAudioContext(1, sr * seconds, sr);
+    const saved = { ctx: A.ctx, music: A.music, noise: A.noise };
+    A.ctx = off; A.music = off.createGain(); A.music.gain.value = 0.5; A.music.connect(off.destination);
+    A.noise = off.createBuffer(1, sr * 2, sr);
+    const d = A.noise.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const st = STATIONS[station || 1], dur = 60 / st.bpm / 4;
+    for (let step = 0, t = 0; t < seconds - 0.5; step++, t += dur) playStep(st, step, t + (step % 2 ? st.swing * dur : 0), dur);
+    Object.assign(A, saved);
+    return off.startRendering().then((buf) => Array.from(buf.getChannelData(0)));
+  };
+
   // --- voices -----------------------------------------------------------------
   A.loadVoices = function (ids, onProgress) {
     A.total = ids.length;

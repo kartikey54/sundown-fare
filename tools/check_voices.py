@@ -7,7 +7,7 @@ import json, os, re, sys
 from mlx_audio.stt.utils import load_model
 
 lines = json.load(open(sys.argv[1]))
-model = load_model("mlx-community/whisper-large-v3-turbo")
+model = load_model("mlx-community/whisper-base.en-mlx")
 norm = lambda s: re.findall(r"[a-z']+", s.lower())
 bad = 0
 for lid, d in lines.items():

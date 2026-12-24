@@ -23,10 +23,12 @@
   r.onFirework = () => SF.Audio.firework();
   const input = SF.Input.create(canvas, ui);
   let s = null, bot = SF.Bot.create(), auto = params.get('auto') === '1';
+  const capture = params.get('capture') === '1';
   let voiceQ = [], voiceUntil = 0, clock = 0, endAt = 0;
 
   function newShift(seed, attract) {
     s = SF.Sim.create(seed, { world, tutorial: !attract });
+    if (attract) s.t = 228; // the title screen plays at dusk
     bot = SF.Bot.create();
     voiceQ = []; voiceUntil = 0;
     r.cam.init = false; r.skids.length = 0; r.particles.length = 0; r.fireworks.length = 0;
@@ -158,6 +160,7 @@
 
   function tick(now) {
     root.requestAnimationFrame(tick);
+    if (capture) return; // a capture script drives frames itself
     const dt = Math.min(0.1, last ? (now - last) / 1000 : STEP);
     last = now;
     frame(dt);
@@ -182,6 +185,7 @@
 
     SF.Render.frame(r, s, ui.screen === 'pause' ? 0 : dt, running ? acc / STEP : 1);
     const ctx = r.ctx;
+    if (ui.clean) return; // clean frames for the trailer and cover
     if (ui.screen === 'title') SF.HUD.title(ctx, r.w, r.h, ui, r.t);
     else {
       SF.HUD.draw(ctx, r, s, ui);

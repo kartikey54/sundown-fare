@@ -90,7 +90,7 @@
     pick: ["Evening! Here's the address. No rush. Well, a little rush.", "Oh good, a cab. You know the place, right?", "Hey. Long day. Just get me there in one piece."],
     good: ["Smooth ride. Keep the change.", "That was great, thank you!"],
     bad: ["I've had calmer rides on a roller coaster.", "Well. I'm alive. Thanks, I guess."],
-    bump: ["Whoa!", "Easy!"],
+    bump: ["Whoa, careful!", "Hey, easy there!"],
   };
   for (const v of ['gA', 'gB', 'gC']) for (const k in GENERIC) GENERIC[k].forEach((text, i) => { LINES[v + '_' + k + i] = [v, text]; });
 

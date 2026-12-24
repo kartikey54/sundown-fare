@@ -75,14 +75,15 @@
     const u = SF.clamp(Math.min(W, H) / 720, 0.68, 1.35);
     const C = SF.Cast.CHARACTERS;
     const pad = 14 * u;
+    const narrow = W < 560;
 
     // money and streak
-    panel(ctx, pad, pad, 150 * u, 56 * u, 12 * u);
+    panel(ctx, pad, pad, (narrow ? 112 : 150) * u, 56 * u, 12 * u);
     txt(ctx, '$' + s.money, pad + 14 * u, pad + 22 * u, 26 * u, '#7CFC9A', 'left', 800);
     txt(ctx, s.streak > 0 ? 'Streak x' + (1 + Math.min(s.streak, 5) * 0.2).toFixed(1) : s.rides.length + ' rides', pad + 14 * u, pad + 44 * u, 12 * u, s.streak > 0 ? '#ffd23f' : '#c9c9d9');
 
     // clock and the sun track
-    const cw = 230 * u, cx = W / 2 - cw / 2;
+    const cw = (narrow ? 150 : 230) * u, cx = W / 2 - cw / 2;
     panel(ctx, cx, pad, cw, 50 * u, 12 * u);
     txt(ctx, SF.Sim.clockText(s.t), W / 2, pad + 17 * u, 18 * u, '#fff', 'center', 800);
     const prog = SF.clamp(s.t / SF.Sim.SHIFT, 0, 1);
@@ -113,17 +114,19 @@
       else { ctx.arc(x + 3 * u, y, 7 * u, -0.8, 0.8); }
       ctx.stroke();
     });
-    const rw = 150 * u, rx = bx - bs - 16 * u - rw;
-    panel(ctx, rx, by, rw, bs, 10 * u);
+    const rw = (narrow ? 118 : 150) * u, rx = narrow ? W - pad - rw : bx - bs - 16 * u - rw;
+    const ry = narrow ? by + bs + 8 * u : by;
+    panel(ctx, rx, ry, rw, bs, 10 * u);
     const station = ['Radio off', 'Sunset 98.1', 'Harbor Lo-Fi'][s.radio];
-    txt(ctx, 'R', rx + 16 * u, by + bs / 2, 12 * u, '#9aa0c0', 'center', 800);
-    txt(ctx, station, rx + 30 * u, by + bs / 2, 13 * u, s.radio ? '#ffd23f' : '#9aa0c0', 'left', 700);
-    ui.buttons.push({ id: 'radio', x: rx, y: by, w: rw, h: bs });
+    txt(ctx, 'R', rx + 16 * u, ry + bs / 2, 12 * u, '#9aa0c0', 'center', 800);
+    txt(ctx, station, rx + 30 * u, ry + bs / 2, 13 * u, s.radio ? '#ffd23f' : '#9aa0c0', 'left', 700);
+    ui.buttons.push({ id: 'radio', x: rx, y: ry, w: rw, h: bs });
     if (ui.touch) {
       // horn button on touch
-      panel(ctx, rx - bs - 8 * u, by, bs, bs, 10 * u);
-      txt(ctx, 'HONK', rx - bs / 2 - 8 * u, by + bs / 2, 10 * u, '#fff', 'center', 800);
-      ui.buttons.push({ id: 'horn', x: rx - bs - 8 * u, y: by, w: bs, h: bs });
+      const hw = 50 * u;
+      panel(ctx, rx - hw - 8 * u, ry, hw, bs, 10 * u);
+      txt(ctx, 'HONK', rx - hw / 2 - 8 * u, ry + bs / 2, 11 * u, '#fff', 'center', 800);
+      ui.buttons.push({ id: 'horn', x: rx - hw - 8 * u, y: ry, w: hw, h: bs });
     }
 
     // fare card
@@ -191,7 +194,7 @@
     // minimap
     if (!ui.mini) ui.mini = buildMini(s.world);
     const ms = (W < 700 ? 120 : 170) * u, mh = ms * s.world.H / s.world.W;
-    const mx = W - pad - ms, myy = H - pad - mh - (ui.touch ? 150 * u : 0);
+    const mx = W - pad - ms, myy = H - pad - mh - (ui.touch ? 200 * u : 0);
     panel(ctx, mx - 6 * u, myy - 6 * u, ms + 12 * u, mh + 12 * u, 10 * u, 0.7);
     ctx.imageSmoothingEnabled = false; ctx.drawImage(ui.mini, mx, myy, ms, mh); ctx.imageSmoothingEnabled = true;
     const toM = (x, y) => [mx + (x / s.world.width) * ms, myy + (y / s.world.height) * mh];
@@ -241,8 +244,9 @@
       ctx.globalAlpha = Math.min(1, ui.toast.t * 2);
       ctx.font = '800 ' + 15 * u + 'px ' + FONT;
       const w = ctx.measureText(ui.toast.text).width + 36 * u;
-      panel(ctx, W / 2 - w / 2, pad + 60 * u, w, 32 * u, 16 * u, 0.85);
-      txt(ctx, ui.toast.text, W / 2, pad + 76 * u, 15 * u, ui.toast.color || '#fff', 'center', 800);
+      const ty0 = narrow ? H * 0.24 : pad + 60 * u;
+      panel(ctx, W / 2 - w / 2, ty0, w, 32 * u, 16 * u, 0.85);
+      txt(ctx, ui.toast.text, W / 2, ty0 + 16 * u, 15 * u, ui.toast.color || '#fff', 'center', 800);
       ctx.globalAlpha = 1;
     }
 
@@ -295,7 +299,9 @@
   // --- screens ----------------------------------------------------------------
   function title(ctx, W, H, ui, t) {
     const u = SF.clamp(Math.min(W, H) / 720, 0.6, 1.5);
-    ctx.fillStyle = 'rgba(10,8,30,0.35)'; ctx.fillRect(0, 0, W, H);
+    const vg = ctx.createRadialGradient(W / 2, H * 0.42, 0, W / 2, H * 0.42, Math.max(W, H) * 0.7);
+    vg.addColorStop(0, 'rgba(10,8,30,0.62)'); vg.addColorStop(1, 'rgba(10,8,30,0.2)');
+    ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
     const g = ctx.createLinearGradient(0, H * 0.18, 0, H * 0.34);
     g.addColorStop(0, '#ffe08a'); g.addColorStop(0.5, '#ff7a59'); g.addColorStop(1, '#ff3d8b');
     ctx.font = '900 ' + Math.min(96 * u, W / 7.5) + 'px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
