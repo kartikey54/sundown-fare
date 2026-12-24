@@ -1,0 +1,108 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>SUNDOWN FARE</title><style>
+@page{size:1920px 1080px;margin:0}
+html,body{margin:0;background:#0c0824;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff}
+.s{position:relative;width:1920px;height:1080px;overflow:hidden;page-break-after:always;box-sizing:border-box;padding:100px 120px;background:radial-gradient(circle at 80% 0%,#3b1f5c 0,#0c0824 60%)}
+h1{margin:0 0 40px;font-size:76px;font-weight:900;letter-spacing:-1px}
+h1 span{background:linear-gradient(180deg,#ffe08a,#ff7a59 60%,#ff3d8b);-webkit-background-clip:text;color:transparent}
+p,li{font-size:36px;line-height:1.35}
+ul{margin:0;padding-left:40px}
+.full{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:36px}
+.shot{width:100%;border-radius:22px;display:block;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.cap{font-size:26px;color:#c9c9d9;margin-top:10px}
+.card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:24px;padding:30px 34px}
+.card b{color:#ffd23f;font-size:30px;display:block;margin-bottom:8px}
+.cast{display:grid;grid-template-columns:repeat(4,1fr);gap:28px}
+.who{display:flex;gap:22px;align-items:center;background:rgba(255,255,255,.06);border-radius:22px;padding:20px}
+.who canvas{width:110px;height:110px;flex:none}
+.who .n{font-size:32px;font-weight:800}.who .r{font-size:22px;color:#c9c9d9}.who .t{font-size:24px;color:#ffd23f;margin-top:6px}
+.loop{display:flex;gap:26px;align-items:center;margin:20px 0 50px}
+.step{flex:1;text-align:center;background:rgba(255,255,255,.07);border-radius:22px;padding:30px 20px;font-size:32px;font-weight:700}
+.arrow{font-size:50px;color:#ff7a59}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin-top:40px}
+.num{background:rgba(255,255,255,.06);border-radius:22px;padding:26px;text-align:center}
+.num b{display:block;font-size:72px;color:#7CFC9A}.num span{font-size:26px;color:#c9c9d9}
+.arch{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:30px;align-items:center}
+.box{background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.18);border-radius:18px;padding:18px 22px;font-size:26px;margin:12px 0}
+.box i{display:block;font-style:normal;color:#c9c9d9;font-size:21px}
+.pure{border:3px dashed #7CFC9A;border-radius:26px;padding:16px 22px}
+.pure .lbl{color:#7CFC9A;font-size:22px;font-weight:800}
+.big{font-size:150px;font-weight:900;line-height:.95;margin:0}
+</style></head><body>
+
+<div class="s" style="padding:0"><img class="full" src="../docs/cover-1920x1080.jpg"></div>
+
+<div class="s"><h1><span>One evening. One taxi.</span></h1>
+<div class="grid2"><div>
+<p>It is six o'clock in Port Halcyon. The sun sets at 7:40. At nine, the harbor master lights the old beacon and the Last Light festival begins.</p>
+<p>Everyone in town needs a ride before then. You drive the last taxi.</p>
+<p style="color:#ffd23f;font-weight:700">A seven-minute shift in an open city, with a voiced cast who each want something different from your driving.</p>
+</div><div><img class="shot" src="../docs/screen-1-theo.jpg"><div class="cap">Theo and his records. Every bump costs one.</div></div></div></div>
+
+<div class="s"><h1><span>How it plays</span></h1>
+<div class="loop"><div class="step">Find someone waving</div><div class="arrow">&rarr;</div><div class="step">Stop. They hop in.</div><div class="arrow">&rarr;</div><div class="step">Drive the way they want</div><div class="arrow">&rarr;</div><div class="step">Stars, fare, tip, streak</div></div>
+<div class="grid2"><div class="card"><b>Choices</b><p style="margin:0">Story passengers call in a different order each evening. Be slow and two wait at once: you choose who goes first, and waiting lowers the rating.</p></div>
+<div class="card"><b>Mastery</b><p style="margin:0">Five-star streaks raise every tip. Handbrake slides and close calls pay style cash, unless your passenger hates them.</p></div>
+<div class="card"><b>The evening</b><p style="margin:0">Gold light, pink dusk, then night. Street lamps, headlights and windows come on.</p></div>
+<div class="card"><b>The finale</b><p style="margin:0">At 8:15 Captain Marisol calls. Get her across the causeway before nine and the beacon lights the sky.</p></div></div></div>
+
+<div class="s"><h1><span>The cast</span></h1><div class="cast" id="cast"></div>
+<p style="margin-top:34px;font-size:30px;color:#c9c9d9">Plus Lou on the dispatch radio, and six regulars with voices and lines of their own:</p>
+<div id="regs" style="display:grid;grid-template-columns:repeat(7,1fr);gap:18px;margin-top:10px"></div></div>
+
+<div class="s"><h1><span>Port Halcyon</span></h1>
+<div class="grid2"><div><img class="shot" src="../docs/screen-2-boardwalk.jpg"><div class="cap">The Boardwalk, where June wants her sea view</div></div>
+<div><img class="shot" src="../docs/screen-3-dusk.jpg"><div class="cap">Downtown at dusk</div></div>
+<div><img class="shot" src="../docs/screen-4-night.jpg"><div class="cap">Night: headlights and street lamps</div></div>
+<div><img class="shot" src="../docs/screen-5-beacon.jpg"><div class="cap">The beacon is lit</div></div></div></div>
+
+<div class="s"><h1><span>Anyone can play</span></h1>
+<div class="grid2" style="grid-template-columns:1.4fr 1fr"><div>
+<ul><li>Keyboard, gamepad and touch, all through one input layer that never drops a short tap</li>
+<li>Free in the browser. No install, no account. Loads in well under a second.</li>
+<li>Subtitles with the speaker's face for every spoken line</li>
+<li>Reduced motion, sound and subtitle switches in the pause menu</li>
+<li>Pauses by itself when you switch tabs</li>
+<li>A dotted route along the roads, on screen and on the minimap</li></ul></div>
+<div style="text-align:center"><img class="shot" style="width:auto;height:780px;margin:auto" src="../docs/screen-phone.jpg"></div></div></div>
+
+<div class="s"><h1><span>How it is built</span></h1>
+<div class="arch"><div><div class="box">input.js<i>keys, touch, gamepad</i></div><div class="box">main.js<i>screens, fixed 60 Hz loop</i></div></div>
+<div class="pure"><div class="lbl">PURE GAME CODE: RUNS IN NODE</div>
+<div class="box">sim.js<i>clock, fares, moods, ratings, finale</i></div>
+<div class="box">world.js<i>city, landmarks, traffic graph, A* routes</i></div>
+<div class="box">car.js + traffic.js<i>handling, slides, collisions, lanes, lights</i></div>
+<div class="box">cast.js + bot.js<i>every line; the scripted driver</i></div></div>
+<div><div class="box">render.js + hud.js<i>Canvas 2D, lighting, HUD</i></div><div class="box">audio.js<i>Web Audio synth, radio, voices</i></div></div></div>
+<div class="nums"><div class="num"><b>0</b><span>image files</span></div><div class="num"><b>80</b><span>voice lines, 14 voices</span></div><div class="num"><b>19</b><span>tests</span></div><div class="num"><b>332</b><span>buildings, 93 traffic lights</span></div></div></div>
+
+<div class="s"><h1><span>Tested by playing it</span></h1>
+<div class="grid2"><div class="card"><b>The scripted driver</b><p style="margin:0">Plans routes with A* on the road grid, follows them with a look-ahead point, brakes for corners and traffic, backs out when stuck and respects each passenger's wish. It drives the title screen and plays full evenings on six seeds in the tests.</p></div>
+<div class="card"><b>Real input in a real browser</b><p style="margin:0">A headless playtest drives the page with the keyboard and with touch on a phone-sized screen: start, drive, brake, radio, pause menu, mute, a full shift to the summary, and zero page errors.</p></div>
+<div class="card"><b>Rules as tests</b><p style="margin:0">Boarding needs a full stop. The errand needs both stops in order. Each mood scores as designed. The same seed gives the same evening.</p></div>
+<div class="card"><b>Voices checked by ear</b><p style="margin:0">Every voice line is played back through speech-to-text and compared with the script. Lines that come out unclear are rewritten and voiced again.</p></div></div></div>
+
+<div class="s"><h1><span>Tools</span></h1>
+<ul><li>JavaScript, Canvas 2D and the Web Audio API. No engine.</li>
+<li>Node.js test runner and Playwright for tests and playtests</li>
+<li>ffmpeg for the trailer</li></ul>
+<p style="margin-top:40px">Every tool and model used, and what each one did, is listed in the README section <b style="color:#ffd23f">"How AI was used (tools and models)"</b>, as the rules ask.</p></div>
+
+<div class="s" style="display:flex;flex-direction:column;justify-content:center"><div class="big"><span style="background:linear-gradient(180deg,#ffe08a,#ff7a59 55%,#ff3d8b);-webkit-background-clip:text;color:transparent">SUNDOWN<br>FARE</span></div>
+<p style="font-size:46px;margin:30px 0 10px">Play free: <b style="color:#7CFC9A">kartikey54.github.io/sundown-fare</b></p>
+<p style="font-size:36px;color:#c9c9d9">Code: github.com/kartikey54/sundown-fare</p></div>
+
+<script src="../src/core.js"></script><script src="../src/cast.js"></script><script src="../src/render.js"></script><script src="../src/hud.js"></script>
+<script>
+const C=SF.Cast, el=document.getElementById('cast');
+const tw={errand:'Two stops, in order',fragile:'Fragile records',scenic:'Wants the sea view',rush:'Ferry countdown',quiet:'Radio off, no horn',thrill:'Speed and slides',finale:'The beacon, before nine'};
+C.STORY.concat([C.FINALE]).forEach(d=>{const ch=C.CHARACTERS[d.char];const w=document.createElement('div');w.className='who';
+const c=document.createElement('canvas');c.width=c.height=220;w.appendChild(c);
+const tx=document.createElement('div');tx.innerHTML='<div class="n" style="color:'+ch.color+'">'+ch.name+'</div><div class="r">'+ch.role+'</div><div class="t">'+tw[d.twist]+'</div>';w.appendChild(tx);el.appendChild(w);
+SF.HUD.portrait(c.getContext('2d'),ch.look,110,110,200);});
+const rg=document.getElementById('regs');
+['lou'].concat(C.REGULARS).forEach(k=>{const ch=C.CHARACTERS[k];const w=document.createElement('div');w.style.cssText='text-align:center;background:rgba(255,255,255,.05);border-radius:18px;padding:16px 8px';
+const c=document.createElement('canvas');c.width=c.height=160;c.style.cssText='width:80px;height:80px';w.appendChild(c);
+w.insertAdjacentHTML('beforeend','<div style="font-size:24px;font-weight:800;margin-top:6px">'+ch.name+'</div><div style="font-size:19px;color:#c9c9d9">'+ch.role+'</div>');rg.appendChild(w);
+SF.HUD.portrait(c.getContext('2d'),ch.look,80,80,150);});
+</script></body></html>

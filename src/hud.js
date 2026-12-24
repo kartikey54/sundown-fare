@@ -82,6 +82,12 @@
     txt(ctx, '$' + s.money, pad + 14 * u, pad + 22 * u, 26 * u, '#7CFC9A', 'left', 800);
     txt(ctx, s.streak > 0 ? 'Streak x' + (1 + Math.min(s.streak, 5) * 0.2).toFixed(1) : s.rides.length + ' rides', pad + 14 * u, pad + 44 * u, 12 * u, s.streak > 0 ? '#ffd23f' : '#c9c9d9');
 
+    // tonight's challenge, under the money
+    if (s.challenge && !narrow) {
+      const ok = s.challenge.done(s);
+      txt(ctx, (ok ? '\u2713 ' : 'Challenge: ') + s.challenge.text, pad + 170 * u, pad + 28 * u, 12 * u, ok ? '#7CFC9A' : '#e8e8f0', 'left', 700);
+    }
+
     // clock and the sun track
     const cw = (narrow ? 150 : 230) * u, cx = W / 2 - cw / 2;
     panel(ctx, cx, pad, cw, 50 * u, 12 * u);
@@ -394,6 +400,10 @@
     txt(ctx, ui.touch ? 'Tap to drive another evening' : 'Press Enter to drive another evening', W / 2, y + h - 26 * u, 15 * u, '#ffd23f', 'center', 800);
     ctx.globalAlpha = 1;
     if (ui.newBest) txt(ctx, 'New best shift!', W / 2, y + h - 52 * u, 13 * u, '#7CFC9A', 'center', 800);
+    const med = ui.medals || {};
+    const five = all.filter((c) => med[c] >= 5).length;
+    txt(ctx, (sum.challengeDone ? '\u2713 Challenge done: ' : '\u2717 Challenge missed: ') + sum.challenge + '     Five-star passengers: ' + five + ' / 7',
+      W / 2, y + h - 78 * u, 13 * u, sum.challengeDone ? '#7CFC9A' : '#c9c9d9', 'center', 700);
   }
 
   SF.HUD = { draw, title, pause, summary, portrait, touchLayout };

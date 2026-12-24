@@ -41,7 +41,7 @@ A few more things to play with:
 - **Six districts.** Old Town, Palm Hills, Downtown, Heron Heights, the Harbor with its two piers, and the Boardwalk along the beach.
 - **A radio.** Two stations, both made live in the browser. Press R to turn it off or switch.
 - **A route on the road.** A dotted line shows the way along the streets, on the map and on the minimap.
-- **Something to come back for.** Each evening has a number (its seed). Your best shift and the best rating each story passenger gave you are saved. Can you get all seven to five stars?
+- **Something to come back for.** Each evening has a number (its seed) and one extra challenge, like three five-star rides in a row or lighting the beacon before 8:40. Your best shift and the best rating each story passenger gave you are saved. Can you get all seven to five stars?
 
 At the end you see who you drove, what each of them said about it, and your rank for the night.
 
@@ -107,7 +107,7 @@ flowchart LR
 node --test test/*.test.js
 ```
 
-Eighteen tests: every landmark is on a road and reachable, the traffic network is connected, the car accelerates, slides and cannot pass through walls, traffic keeps moving and stops at red lights, a passenger only boards when you stop, the errand needs both stops in order, each passenger's mood scores as designed, story order changes by evening, a second story passenger calls if you are slow, waiting lowers the rating, the radio turns off in one press, the same seed gives the same evening, and the scripted driver works a full evening on six seeds and lights the beacon on most of them.
+Nineteen tests: every landmark is on a road and reachable, the traffic network is connected, the car accelerates, slides and cannot pass through walls, traffic keeps moving and stops at red lights, a passenger only boards when you stop, the errand needs both stops in order, each passenger's mood scores as designed, story order changes by evening, a second story passenger calls if you are slow, waiting lowers the rating, the radio turns off in one press, each evening gets a challenge, the same seed gives the same evening, and the scripted driver works a full evening on six seeds and lights the beacon on most of them.
 
 `tools/playtest.js` drives the real page in a headless browser through keyboard, touch and pause, and checks for errors on desktop and phone sizes.
 

@@ -197,3 +197,13 @@ test('radio: one press turns any station off, the next press tunes the other sta
   SF.Sim.update(s, DT, { radio: true }); assert.equal(s.radio, 0);
   SF.Sim.update(s, DT, { radio: true }); assert.equal(s.radio, 1);
 });
+
+test('challenge: each evening has one extra goal, checked at the end', () => {
+  const seen = new Set();
+  for (let seed = 1; seed <= 12; seed++) seen.add(SF.Sim.create(seed, { world, traffic: 0 }).challenge.id);
+  assert.equal(seen.size, SF.Sim.CHALLENGES.length);
+  const s = SF.Sim.create(6, { world, traffic: 0 });
+  s.money = 450;
+  const money = SF.Sim.CHALLENGES.find((c) => c.id === 'money');
+  assert.ok(money.done(s));
+});

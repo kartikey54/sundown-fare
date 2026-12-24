@@ -14,6 +14,16 @@
 
   function rushTime(len) { return len / 215 + 9; }
 
+  // One extra goal per evening, picked by the seed.
+  const CHALLENGES = [
+    { id: 'money', text: 'Earn $400', done: (s) => s.money >= 400 },
+    { id: 'streak', text: 'Three five-star rides in a row', done: (s) => s.bestStreak >= 3 },
+    { id: 'story', text: 'Drive all seven story passengers', done: (s) => s.rides.filter((r) => r.kind !== 'regular').length >= 7 },
+    { id: 'careful', text: 'Fewer than 8 bumps all evening', done: (s) => s.bumps < 8 && s.rides.length >= 5 },
+    { id: 'early', text: 'Light the beacon before 8:40', done: (s) => s.beacon && s.beaconAt <= SHIFT * (160 / 180) },
+    { id: 'drift', text: 'Slide for 20 seconds in total', done: (s) => s.drift >= 20 },
+  ];
+
   function clockMinutes(t) { return 18 * 60 + (SF.clamp(t, 0, SHIFT) / SHIFT) * 180; }
   function clockText(t) {
     const m = Math.floor(clockMinutes(t)), h = Math.floor(m / 60), mm = m % 60;
@@ -49,8 +59,9 @@
       storyOrder: [0].concat(shuffle([1, 2, 3, 4, 5], rnd)), lastStation: 1, bumps: 0,
       finale: null, beacon: false, streak: 0, bestStreak: 0, radio: 1, events: [], said: {}, style: 0,
       nearCd: {}, nextRegularAt: 22, hailId: 0, fireworksT: 0, endReason: null, distance: 0, drift: 0,
-      tutorial: opts.tutorial !== false,
+      tutorial: opts.tutorial !== false, beaconAt: null,
     };
+    s.challenge = CHALLENGES[(seed >>> 0) % CHALLENGES.length];
     say(s, 'lou_intro', 0.6);
     return s;
   }
@@ -180,7 +191,7 @@
     if (h.kind === 'story') { s.storyIdx++; s.nextStoryAt = Math.min(s.nextStoryAt, s.t + 2.5); }
     if (!s.said.rich && s.money >= 200) { s.said.rich = 1; say(s, 'lou_rich', 4); }
     if (h.kind === 'finale') {
-      s.beacon = true; s.phase = 'fireworks'; s.fireworksT = 0; s.endReason = 'beacon';
+      s.beacon = true; s.beaconAt = s.t; s.phase = 'fireworks'; s.fireworksT = 0; s.endReason = 'beacon';
       s.events.push({ type: 'beacon' });
       say(s, 'lou_end_good', 5);
     }
@@ -352,9 +363,10 @@
     if (s.beacon && avg >= 4.3 && story >= 7) rank = 'Legend of Port Halcyon';
     else if (s.beacon && avg >= 3.5) rank = 'Night Owl';
     else if (s.beacon || s.money >= 250) rank = 'Regular';
-    return { money: s.money, rides: n, avg, story, beacon: s.beacon, bestStreak: s.bestStreak, rank, distance: s.distance };
+    return { money: s.money, rides: n, avg, story, beacon: s.beacon, bestStreak: s.bestStreak, rank, distance: s.distance,
+      challenge: s.challenge.text, challengeDone: s.challenge.done(s) };
   }
 
-  SF.Sim = { create, update, target, clockText, clockMinutes, summary, rate, rushTime, SHIFT, SUNSET_T, ZONE, STOP_SPEED, BOARD_TIME };
+  SF.Sim = { CHALLENGES, create, update, target, clockText, clockMinutes, summary, rate, rushTime, SHIFT, SUNSET_T, ZONE, STOP_SPEED, BOARD_TIME };
   if (typeof module !== 'undefined' && module.exports) module.exports = SF.Sim;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
