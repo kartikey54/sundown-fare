@@ -14,7 +14,7 @@ You drive the last taxi.
 
 You get one evening. It lasts seven minutes.
 
-Drive around an open city. Stop next to someone who is waving, and they hop in. Get them where they are going. Each ride ends with a star rating, a fare and a tip, and the card tells you exactly why you lost any stars ("Bumps x2 -1", "Kept waiting 45 s -0.5").
+Drive around an open city. Stop next to someone who is waving, and they hop in. Get them where they are going. Each ride ends with a star rating, a fare and a tip, and the card shows why you lost stars ("Bumps x2 -1", "Kept waiting 45 s -0.5").
 
 Seven people in town have their own story tonight. Each one is voiced, and each one wants something different from your driving:
 
@@ -36,12 +36,12 @@ Six regulars fill the streets in between: a surfer, a tourist, a fisherman, a ni
 
 A few more things to play with:
 
-- **Tips and streaks.** Five-star rides in a row raise every tip, up to double.
+- **Tips and streaks.** Rides rated four and a half stars or better, one after another, raise your tips, up to double.
 - **Style cash.** Slide around corners with the handbrake, or pass close to traffic at speed. Passengers who like it pay extra. Theo and Nadia do not like it.
 - **A city that keeps moving.** About forty cars keep to their lane, stop at red lights and honk if you block them. Gulls take off when you drive past.
 - **The evening.** The light turns gold, then pink, then dark. Street lamps and headlights come on. Windows light up.
 - **Six districts.** Old Town, Palm Hills, Downtown, Heron Heights, the Harbor with its two piers, and the Boardwalk along the beach.
-- **A radio.** Two stations, both made live in the browser, each with a voiced host who talks between songs. Press R to turn it off or switch.
+- **A radio.** Two stations, both made live in the browser, each with a voiced host who talks over the music now and then. Press R to turn it off or switch.
 - **A route on the road.** A dotted line shows the way along the streets, on the map and on the minimap.
 - **Something to come back for.** Each evening has a number (its seed) and one extra challenge, like three five-star rides in a row or lighting the beacon before 8:40. Your best shift and the best rating each story passenger gave you are saved. Can you get all seven to five stars?
 
@@ -76,7 +76,7 @@ Then open http://localhost:8000. Opening `index.html` straight from disk also wo
 
 ## How it is built
 
-Plain JavaScript and the Canvas 2D API. No engine, no image files. Every building, car, palm, gull and face is drawn in code. Engine, tyres, horn and both radio stations are made live with the Web Audio API. The only files the game loads are the 102 short voice lines (about 1.6 MB of mp3).
+Plain JavaScript and the Canvas 2D API. No engine, no image files. Every building, car, palm, gull and face is drawn in code. Engine, tyres, horn and the music on both radio stations are made live with the Web Audio API. Apart from the code, the only files the game loads are the 102 short voice lines (about 1.6 MB of mp3).
 
 ```mermaid
 flowchart LR
@@ -129,7 +129,7 @@ How the voices were made:
 
 1. Every line lives in one table in `src/cast.js`, next to the character who says it. The game reads its subtitles from the same table.
 2. `tools/make_voices.py` sends each line to Kokoro with that character's voice. `tools/encode_voices.sh` trims the silence, evens out loudness and saves a small mp3.
-3. `tools/check_voices.py` plays each take to Whisper and scores how many of the scripted words it heard. In the first pass, 69 of 73 lines scored well. The four misses were one-word reactions like "Whoa!" and "Easy!", which were too short to hear clearly. They were rewritten as longer lines and voiced again. Lines added later went through the same check: every full sentence matched, and the few flags left are spelling only (Whisper writes "Woah" for "Whoa", "Lofi" for "Lo-Fi" and "$200" for "Two hundred dollars").
+3. `tools/check_voices.py` plays each take to Whisper and scores how many of the scripted words it heard. In the first pass, 69 of 73 lines scored well. The four misses were one-word reactions like "Whoa!" and "Easy!", which were too short to hear clearly. They were rewritten as longer lines and voiced again. Lines added later went through the same check. In the latest run over all 102 lines, 99 scored 0.8 or higher. The other three differ only in spelling or a plural (Whisper writes "Woah, wipeouts" for "Whoa, wipeout", "Lofi" and "evening" for "Lo-Fi" and "evenings", and "$200" for "Two hundred dollars").
 
 Not AI: the scripted driver in `bot.js` is plain path finding and steering code. All graphics are drawn in code with Canvas 2D. All music and sound effects are synthesised in code with the Web Audio API. The trailer narration uses the macOS `say` voice, and ffmpeg cut the trailer.
 

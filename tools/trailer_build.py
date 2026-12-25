@@ -12,7 +12,7 @@ frames = sorted(f for f in os.listdir(os.path.join(D, 'frames')) if f.endswith('
 game_len = len(frames) / FPS
 NARR = {
   'n0': "Sundown Fare. One evening. One taxi. Everyone needs a ride.",
-  'build': "No engine, and no image files. Everything is drawn in code, the sound and the radio are synthesized live, and a scripted driver plays whole evenings in the tests.",
+  'build': "No engine, and no image files. Everything is drawn in code, the sound effects and radio music are synthesized live, and a scripted driver plays whole evenings in the tests.",
   'end': "Sundown Fare. Play it free in your browser.",
 }
 for k, t in NARR.items():
