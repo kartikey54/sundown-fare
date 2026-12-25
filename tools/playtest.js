@@ -1,6 +1,6 @@
 // Headless playtest through the real input paths: keyboard, touch and pause.
 // Prints PASS/FAIL per check. Runs on file:// so no server is needed.
-const { chromium, devices } = require('/Users/zach/tools-pw/node_modules/playwright');
+const { chromium, devices } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
 const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const OUT = process.argv[2];

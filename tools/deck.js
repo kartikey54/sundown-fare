@@ -1,5 +1,5 @@
 // Prints tools/deck.html to a PDF. Usage: node tools/deck.js <out.pdf>
-const { chromium } = require('/Users/zach/tools-pw/node_modules/playwright');
+const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
 const path = require('path');
 (async () => {
   const b = await chromium.launch();

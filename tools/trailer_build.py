@@ -23,7 +23,7 @@ card_len = {'build': dur(os.path.join(D, 'build.wav')) + 1.4, 'end': dur(os.path
 # end cards
 from_shot = 'file://' + os.path.join(REPO, 'docs', 'screen-3-dusk.jpg')
 js = """
-const { chromium } = require('/Users/zach/tools-pw/node_modules/playwright');
+const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
 (async () => { const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
 for (const c of ['build', 'end']) { await p.goto('file://%s/tools/card.html?card=' + c + '&img=' + encodeURIComponent('%s')); await p.waitForTimeout(400); await p.screenshot({ path: '%s/card-' + c + '.png' }); }
 await b.close(); })();""" % (REPO, from_shot, D)

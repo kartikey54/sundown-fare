@@ -2,7 +2,7 @@
 // on the game clock at 30 fps. Quiet stretches are skipped; pickups, arrivals,
 // sunset and the finale are filmed. Writes frames, a voice log and a radio bed.
 // Usage: node tools/trailer.js <out_dir> <http_base>
-const { chromium } = require('/Users/zach/tools-pw/node_modules/playwright');
+const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
 const fs = require('fs');
 const OUT = process.argv[2], BASE = process.argv[3];
 fs.mkdirSync(OUT + '/frames', { recursive: true });

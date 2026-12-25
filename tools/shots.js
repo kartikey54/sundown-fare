@@ -1,6 +1,6 @@
 // Screenshots and the 16:9 cover, taken from a real shift driven by the
 // scripted driver. Usage: node tools/shots.js <out_dir>
-const { chromium } = require('/Users/zach/tools-pw/node_modules/playwright');
+const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
 const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const OUT = process.argv[2] || path.join(ROOT, 'docs');

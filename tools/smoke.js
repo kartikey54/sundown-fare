@@ -1,5 +1,5 @@
 // Quick headless check: loads the game, collects console errors, saves a few frames.
-const { chromium } = require('/Users/zach/tools-pw/node_modules/playwright');
+const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
 const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const OUT = process.argv[2] || '/tmp';
