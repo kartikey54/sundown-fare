@@ -122,7 +122,7 @@ The rules ask every entry to say which tools and models were used and what each 
 |---|---|
 | Claude Code (Anthropic's coding agent, Claude Opus model) | Wrote the game code, the tests and the tools. Designed the city layout, the passengers, their moods and the scoring. Wrote the dialogue and this README. Played the game in a headless browser with Playwright to test it and take the screenshots. |
 | Claude (Anthropic) as a reviewer | Read the game and the submission against the judging criteria before submitting, and pointed at weak spots to fix. |
-| Kokoro-82M (open voice model, Apache 2.0), run locally with mlx-audio | Spoke all 102 lines for the 16 characters (passengers, dispatch and two radio hosts), each with its own voice. |
+| Kokoro-82M (open voice model, Apache 2.0), run locally with mlx-audio | Spoke all 102 lines for the 16 characters (passengers, dispatch and two radio hosts), each with its own voice, and the narration of the trailer. |
 | Whisper base.en (open speech-to-text model), run locally with mlx-audio | Listened to every voice line and compared it with the script. |
 
 How the voices were made:
@@ -131,7 +131,7 @@ How the voices were made:
 2. `tools/make_voices.py` sends each line to Kokoro with that character's voice. `tools/encode_voices.sh` trims the silence, evens out loudness and saves a small mp3.
 3. `tools/check_voices.py` plays each take to Whisper and scores how many of the scripted words it heard. In the first pass, 69 of 73 lines scored well. The four misses were one-word reactions like "Whoa!" and "Easy!", which were too short to hear clearly. They were rewritten as longer lines and voiced again. Lines added later went through the same check. In the latest run over all 102 lines, 99 scored 0.8 or higher. The other three differ only in spelling or a plural (Whisper writes "Woah, wipeouts" for "Whoa, wipeout", "Lofi" and "evening" for "Lo-Fi" and "evenings", and "$200" for "Two hundred dollars").
 
-Not AI: the scripted driver in `bot.js` is plain path finding and steering code. All graphics are drawn in code with Canvas 2D. All music and sound effects are synthesised in code with the Web Audio API. The trailer narration uses the macOS `say` voice, and ffmpeg cut the trailer.
+Not AI: the scripted driver in `bot.js` is plain path finding and steering code. All graphics are drawn in code with Canvas 2D. All music and sound effects are synthesised in code with the Web Audio API. ffmpeg cut the trailer.
 
 Reused: patterns from an earlier small jam game of mine (queued input so short taps are not lost, pause and mute handling, headless screenshot scripts). The game and its code are new for this hackathon.
 <!-- AI-STATEMENT:END -->

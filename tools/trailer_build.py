@@ -1,5 +1,6 @@
 """Builds the trailer mp4 from the captured frames, the voice log, the radio bed,
-macOS `say` narration and two end cards.
+the narration and two end cards. The narration is spoken by Kokoro-82M (open voice model, Apache 2.0)
+and must already be in <trailer_dir> as n0.wav, build.wav and end.wav.
 Usage: python3 tools/trailer_build.py <trailer_dir> <out.mp4>"""
 import json, os, subprocess, sys
 D = sys.argv[1]; OUT = sys.argv[2]
@@ -15,9 +16,9 @@ NARR = {
   'build': "No engine, and no image files. Everything is drawn in code, the sound effects and radio music are synthesized live, and a scripted driver plays whole evenings in the tests.",
   'end': "Sundown Fare. Play it free in your browser.",
 }
-for k, t in NARR.items():
-    run('say', '-v', 'Samantha', '-r', '178', '-o', os.path.join(D, k + '.aiff'), t)
-card_len = {'build': dur(os.path.join(D, 'build.aiff')) + 1.4, 'end': dur(os.path.join(D, 'end.aiff')) + 2.2}
+for k in NARR:
+    if not os.path.exists(os.path.join(D, k + '.wav')): sys.exit('missing narration: ' + k + '.wav says "' + NARR[k] + '"')
+card_len = {'build': dur(os.path.join(D, 'build.wav')) + 1.4, 'end': dur(os.path.join(D, 'end.wav')) + 2.2}
 
 # end cards
 from_shot = 'file://' + os.path.join(REPO, 'docs', 'screen-3-dusk.jpg')
@@ -56,9 +57,9 @@ for v in voices:
     at = v['out'] / FPS + 0.05
     if at > game_len - 0.5: continue
     add(os.path.join(REPO, 'voices', v['id'] + '.mp3'), at, 1.0, i); i += 1
-add(os.path.join(D, 'n0.aiff'), 0.4, 1.0, i); i += 1
-add(os.path.join(D, 'build.aiff'), game_len + 0.5, 1.0, i); i += 1
-add(os.path.join(D, 'end.aiff'), game_len + card_len['build'] + 0.5, 1.0, i); i += 1
+add(os.path.join(D, 'n0.wav'), 0.4, 1.0, i); i += 1
+add(os.path.join(D, 'build.wav'), game_len + 0.5, 1.0, i); i += 1
+add(os.path.join(D, 'end.wav'), game_len + card_len['build'] + 0.5, 1.0, i); i += 1
 filters.append('%samix=inputs=%d:normalize=0:duration=longest,atrim=0:%.2f,loudnorm=I=-16:TP=-1.5[out]' % (''.join(labels), len(labels), total))
 run('ffmpeg', '-loglevel', 'error', '-y', *inputs, '-filter_complex', ';'.join(filters), '-map', '[out]', '-ar', '48000', '-c:a', 'aac', '-b:a', '160k', os.path.join(D, 'audio.m4a'))
 run('ffmpeg', '-loglevel', 'error', '-y', '-i', os.path.join(D, 'video.mp4'), '-i', os.path.join(D, 'audio.m4a'), '-c:v', 'copy', '-c:a', 'copy', '-shortest', '-movflags', '+faststart', OUT)
