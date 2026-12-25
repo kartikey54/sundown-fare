@@ -28,7 +28,7 @@ Seven people in town have their own story tonight. Each one is voiced, and each 
 | Ziggy, skater | The Roller Rink, fast | Top speed and slides make him happy |
 | Captain Marisol | The beacon, before nine | The finale: cross the causeway to Lighthouse Point |
 
-Rosa always comes first. After her, the other five call in a different order every evening. If you are slow, the next one calls anyway, so you often have two stars waiting and must choose who goes first. People kept waiting rate you lower.
+Rosa always comes first. After her, the other five call in a shuffled order each evening. If you are slow, the next one calls anyway, so you often have two stars waiting and must choose who goes first. People kept waiting rate you lower.
 
 Story passengers also start and finish in different places from one evening to the next.
 
@@ -43,7 +43,7 @@ A few more things to play with:
 - **Six districts.** Old Town, Palm Hills, Downtown, Heron Heights, the Harbor with its two piers, and the Boardwalk along the beach.
 - **A radio.** Two stations, both made live in the browser, each with a voiced host who talks over the music now and then. Press R to turn it off or switch.
 - **A route on the road.** A dotted line shows the way along the streets, on the map and on the minimap.
-- **Something to come back for.** Each evening has a number (its seed) and one extra challenge, like three five-star rides in a row or lighting the beacon before 8:40. Your best shift and the best rating each story passenger gave you are saved. Can you get all seven to five stars?
+- **Something to come back for.** Each evening has a number (its seed) and one extra challenge, like a streak of three top-rated rides or lighting the beacon before 8:40. Your best shift and the best rating each story passenger gave you are saved. Can you get all seven to five stars?
 
 At the end you see who you drove, what each of them said about it, and your rank for the night.
 
